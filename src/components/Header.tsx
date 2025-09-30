@@ -16,7 +16,7 @@ export function Header() {
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
       <Link href="/" className="flex items-center gap-2">
-        <span className="text-lg font-semibold">האפליקציה שלי</span>
+        <span className="text-lg font-semibold">האפליקקציה שלי</span>
       </Link>
       <NavigationMenu>
         <NavigationMenuList>
@@ -77,7 +77,7 @@ export function Header() {
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <Link href="/data" legacyBehavior passHref>
+            <Link href="/data" passHref legacyBehavior>
               <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                 נתונים
               </NavigationMenuLink>
