@@ -21,54 +21,54 @@ import {
 export function FaultTab() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
-      <Tabs defaultValue="account" dir="rtl">
+      <Tabs defaultValue="fault" dir="rtl">
         <TabsList>
-          <TabsTrigger value="account">חשבון</TabsTrigger>
-          <TabsTrigger value="password">סיסמה</TabsTrigger>
+          <TabsTrigger value="fault">תקלה</TabsTrigger>
+          <TabsTrigger value="spare-parts">ח"ח</TabsTrigger>
         </TabsList>
-        <TabsContent value="account">
+        <TabsContent value="fault">
           <Card>
             <CardHeader>
-              <CardTitle>חשבון</CardTitle>
+              <CardTitle>פרטי תקלה</CardTitle>
               <CardDescription>
-                בצע שינויים בחשבונך כאן. לחץ על שמור כשתסיים.
+                הזן את פרטי התקלה כאן. לחץ על שמור כשתסיים.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <div className="grid gap-3">
-                <Label htmlFor="tabs-demo-name">שם</Label>
-                <Input id="tabs-demo-name" defaultValue="Pedro Duarte" />
+                <Label htmlFor="fault-description">תיאור התקלה</Label>
+                <Input id="fault-description" />
               </div>
               <div className="grid gap-3">
-                <Label htmlFor="tabs-demo-username">שם משתמש</Label>
-                <Input id="tabs-demo-username" defaultValue="@peduarte" />
+                <Label htmlFor="fault-reporter">שם מדווח</Label>
+                <Input id="fault-reporter" />
               </div>
             </CardContent>
             <CardFooter>
-              <Button>שמור שינויים</Button>
+              <Button>שמור תקלה</Button>
             </CardFooter>
           </Card>
         </TabsContent>
-        <TabsContent value="password">
+        <TabsContent value="spare-parts">
           <Card>
             <CardHeader>
-              <CardTitle>סיסמה</CardTitle>
+              <CardTitle>חלקים</CardTitle>
               <CardDescription>
-                שנה את סיסמתך כאן. לאחר השמירה, תתנתק.
+                נהל את החלקים כאן.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
               <div className="grid gap-3">
-                <Label htmlFor="tabs-demo-current">סיסמה נוכחית</Label>
-                <Input id="tabs-demo-current" type="password" />
+                <Label htmlFor="part-name">שם חלק</Label>
+                <Input id="part-name" />
               </div>
               <div className="grid gap-3">
-                <Label htmlFor="tabs-demo-new">סיסמה חדשה</Label>
-                <Input id="tabs-demo-new" type="password" />
+                <Label htmlFor="part-number">מספר חלק</Label>
+                <Input id="part-number" />
               </div>
             </CardContent>
             <CardFooter>
-              <Button>שמור סיסמה</Button>
+              <Button>שמור חלקים</Button>
             </CardFooter>
           </Card>
         </TabsContent>
