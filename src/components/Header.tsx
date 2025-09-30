@@ -84,9 +84,6 @@ export function Header() {
           <NavigationMenuItem>
             <NavigationMenuLink href="/data">Data</NavigationMenuLink>
           </NavigationMenuItem>
-          <NavigationMenuItem>
-            <NavigationMenuLink href="/data2">Data Page</NavigationMenuLink>
-          </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
     </header>
