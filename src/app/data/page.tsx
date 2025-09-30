@@ -187,11 +187,11 @@ export default function DataPage() {
         }, [initialValue]);
 
         React.useEffect(() => {
-          if (isFit) {
+          if (isFit && value !== "") {
             setValue(""); 
             updateData(row.index, "faultCard", "");
           }
-        }, [isFit, row.index, updateData]);
+        }, [isFit, row.index, updateData, value]);
         
         return (
           <Input
