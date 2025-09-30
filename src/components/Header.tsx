@@ -6,6 +6,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 import { cn } from '@/lib/utils';
 import React from 'react';
@@ -13,7 +14,7 @@ import React from 'react';
 export function Header() {
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
-      <a href="#" className="flex items-center gap-2">
+      <a href="/" className="flex items-center gap-2">
         <span className="text-lg font-semibold">MyApp</span>
       </a>
       <NavigationMenu>
@@ -82,7 +83,7 @@ export function Header() {
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavigationMenuLink href="/data">Data</NavigationMenuLink>
+            <NavigationMenuLink href="/data" className={navigationMenuTriggerStyle()}>Data</NavigationMenuLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
