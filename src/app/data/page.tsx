@@ -124,7 +124,7 @@ export default function DataPage() {
     <>
       <Header />
       <main className="container mx-auto py-10">
-        <DataTable columns={columns} data={data} meta={{ updateData }} />
+        <DataTable columns={columns} data={data} meta={{ updateData }} dir="rtl" />
       </main>
     </>
   );
