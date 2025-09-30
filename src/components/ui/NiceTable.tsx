@@ -12,15 +12,16 @@ import {
   SortingState,
   VisibilityState,
   ColumnFiltersState,
-  PaginationState,          // ⬅️ added
+  PaginationState,
   useReactTable,
+  TableMeta,
 } from "@tanstack/react-table";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"; // ⬅️ added
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 
 type Facet = { column: string; title: string; options: { label: string; value: string }[] };
 
@@ -36,8 +37,9 @@ export type DataTableProps<TData, TValue> = {
   searchPlaceholder?: string;
 
   /** pagination UI */
-  defaultPageSize?: number;         // default 10
-  pageSizeOptions?: number[];       // default [10, 20, 50, 100]
+  defaultPageSize?: number;
+  pageSizeOptions?: number[];
+  meta?: TableMeta<TData>;
 };
 
 export function DataTable<TData, TValue>({
@@ -50,6 +52,7 @@ export function DataTable<TData, TValue>({
   searchPlaceholder = "Search…",
   defaultPageSize = 10,
   pageSizeOptions = [10, 20, 50, 100],
+  meta,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -57,7 +60,6 @@ export function DataTable<TData, TValue>({
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>(initialVisibility ?? {});
   const [rowSelection, setRowSelection] = React.useState({});
 
-  // ✅ explicit pagination state (client-side)
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: defaultPageSize,
@@ -72,7 +74,7 @@ export function DataTable<TData, TValue>({
     onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
-    onPaginationChange: setPagination, // ✅ wire pagination state
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -84,9 +86,9 @@ export function DataTable<TData, TValue>({
       const v = String(filterValue).toLowerCase();
       return searchableColumns.some((c) => String(row.getValue<any>(c) ?? "").toLowerCase().includes(v));
     },
+    meta,
   });
 
-  // nice little “showing X–Y of Z” helper
   const total = table.getFilteredRowModel().rows.length;
   const { pageIndex, pageSize } = table.getState().pagination;
   const from = total ? pageIndex * pageSize + 1 : 0;
