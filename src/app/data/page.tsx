@@ -5,6 +5,7 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type Payment = {
   id: string;
@@ -12,17 +13,17 @@ type Payment = {
   type: string;
   framework: string;
   location: string;
-  fitness: string;
+  fitness: boolean;
   faultCard: string;
   notes: string;
 };
 
 const initialData: Payment[] = [
-  { id: "m5gr84i9", zain: 1, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: "כשיר", faultCard: "כן", notes: "אין" },
-  { id: "3u1reuv4", zain: 2, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: "לא כשיר", faultCard: "לא", notes: "בדיקה" },
-  { id: "derv1ws0", zain: 3, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: "כשיר", faultCard: "כן", notes: "אין" },
-  { id: "5kma53ae", zain: 4, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: "כשיר", faultCard: "לא", notes: "בטיפול" },
-  { id: "bhqecj4p", zain: 5, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: "לא כשיר", faultCard: "כן", notes: "תקול" },
+  { id: "m5gr84i9", zain: 1, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "כן", notes: "אין" },
+  { id: "3u1reuv4", zain: 2, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: false, faultCard: "לא", notes: "בדיקה" },
+  { id: "derv1ws0", zain: 3, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: true, faultCard: "כן", notes: "אין" },
+  { id: "5kma53ae", zain: 4, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "לא", notes: "בטיפול" },
+  { id: "bhqecj4p", zain: 5, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: false, faultCard: "כן", notes: "תקול" },
 ];
 
 export default function DataPage() {
@@ -138,25 +139,19 @@ export default function DataPage() {
       accessorKey: "fitness",
       header: "כשירות",
       cell: ({ row, table, getValue }) => {
-        const initialValue = getValue() as string;
-        const [value, setValue] = React.useState(initialValue);
+        const initialValue = getValue() as boolean;
         const { updateData } = table.options.meta as any;
 
-        const onBlur = () => {
-          updateData(row.index, "fitness", value);
-        };
-        
-        React.useEffect(() => {
-          setValue(initialValue)
-        }, [initialValue])
-
         return (
-          <Input
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={onBlur}
-            className="w-full"
-          />
+          <div className="flex justify-center">
+            <Checkbox
+              checked={initialValue}
+              onCheckedChange={(value) => {
+                updateData(row.index, "fitness", value);
+              }}
+              aria-label="Fitness status"
+            />
+          </div>
         );
       },
     },
