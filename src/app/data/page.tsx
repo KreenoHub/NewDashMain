@@ -5,11 +5,10 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 
 type Payment = {
   id: string;
-  zain: boolean;
+  zain: number;
   type: string;
   framework: string;
   location: string;
@@ -19,11 +18,11 @@ type Payment = {
 };
 
 const initialData: Payment[] = [
-  { id: "m5gr84i9", zain: true, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: "כשיר", faultCard: "כן", notes: "אין" },
-  { id: "3u1reuv4", zain: false, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: "לא כשיר", faultCard: "לא", notes: "בדיקה" },
-  { id: "derv1ws0", zain: true, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: "כשיר", faultCard: "כן", notes: "אין" },
-  { id: "5kma53ae", zain: false, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: "כשיר", faultCard: "לא", notes: "בטיפול" },
-  { id: "bhqecj4p", zain: true, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: "לא כשיר", faultCard: "כן", notes: "תקול" },
+  { id: "m5gr84i9", zain: 1, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: "כשיר", faultCard: "כן", notes: "אין" },
+  { id: "3u1reuv4", zain: 2, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: "לא כשיר", faultCard: "לא", notes: "בדיקה" },
+  { id: "derv1ws0", zain: 3, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: "כשיר", faultCard: "כן", notes: "אין" },
+  { id: "5kma53ae", zain: 4, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: "כשיר", faultCard: "לא", notes: "בטיפול" },
+  { id: "bhqecj4p", zain: 5, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: "לא כשיר", faultCard: "כן", notes: "תקול" },
 ];
 
 export default function DataPage() {
@@ -33,15 +32,26 @@ export default function DataPage() {
     {
       accessorKey: "zain",
       header: "צ'",
-      cell: ({ row, table }) => {
+      cell: ({ row, table, getValue }) => {
+        const initialValue = getValue() as number;
+        const [value, setValue] = React.useState(initialValue);
         const { updateData } = table.options.meta as any;
+
+        const onBlur = () => {
+          updateData(row.index, "zain", value);
+        };
+        
+        React.useEffect(() => {
+          setValue(initialValue)
+        }, [initialValue])
+
         return (
-          <Checkbox
-            checked={row.original.zain}
-            onCheckedChange={(value) => {
-              updateData(row.index, "zain", !!value);
-            }}
-            aria-label="בחר שורה"
+          <Input
+            type="number"
+            value={value}
+            onChange={(e) => setValue(Number(e.target.value))}
+            onBlur={onBlur}
+            className="w-full"
           />
         );
       },
