@@ -6,7 +6,7 @@ import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { FaultTab } from "@/components/FaultTab";
+import { FaultDialog } from "@/components/FaultDialog";
 
 type Payment = {
   id: string;
@@ -188,11 +188,13 @@ export default function DataPage() {
         }, [initialValue]);
 
         React.useEffect(() => {
-          if (isFit && value !== "") {
-            setValue(""); 
-            updateData(row.index, "faultCard", "");
+          if (isFit && value !== '') {
+            setValue('');
+            if (updateData) {
+              updateData(row.index, 'faultCard', '');
+            }
           }
-        }, [isFit, row.index, updateData, value]);
+        }, [isFit, value, row.index, updateData]);
         
         return (
           <Input
@@ -239,7 +241,7 @@ export default function DataPage() {
       <main className="container mx-auto py-10">
         <DataTable columns={columns} data={data} meta={{ updateData }} dir="rtl" />
         <div className="mt-8 flex justify-center">
-            <FaultTab />
+            <FaultDialog />
         </div>
       </main>
     </>
