@@ -7,6 +7,7 @@ import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FaultDialog } from "@/components/FaultDialog";
+import { Button } from "@/components/ui/button";
 
 type Payment = {
   id: string;
@@ -173,37 +174,13 @@ export default function DataPage() {
     {
       accessorKey: "faultCard",
       header: "כרטיס תקלה",
-      cell: ({ row, table, getValue }) => {
-        const initialValue = getValue() as string;
-        const [value, setValue] = React.useState(initialValue);
-        const { updateData } = table.options.meta as any;
+      cell: ({ row }) => {
         const isFit = row.getValue("fitness") as boolean;
-
-        const onBlur = () => {
-          updateData(row.index, "faultCard", value);
-        };
-
-        React.useEffect(() => {
-          setValue(initialValue)
-        }, [initialValue]);
-
-        React.useEffect(() => {
-          if (isFit && value !== '') {
-            setValue('');
-            if (updateData) {
-              updateData(row.index, 'faultCard', '');
-            }
-          }
-        }, [isFit, value, row.index, updateData]);
         
         return (
-          <Input
-            value={isFit ? "" : value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={onBlur}
-            className="w-full"
-            disabled={isFit}
-          />
+           <div className="flex justify-center">
+            <FaultDialog isEnabled={!isFit}/>
+           </div>
         );
       },
     },
@@ -240,9 +217,6 @@ export default function DataPage() {
       <Header />
       <main className="container mx-auto py-10">
         <DataTable columns={columns} data={data} meta={{ updateData }} dir="rtl" />
-        <div className="mt-8 flex justify-center">
-            <FaultDialog />
-        </div>
       </main>
     </>
   );

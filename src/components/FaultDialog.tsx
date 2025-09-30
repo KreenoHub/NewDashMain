@@ -24,14 +24,14 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import * as React from "react"
 
-export function FaultDialog() {
+export function FaultDialog({ isEnabled }: { isEnabled: boolean }) {
   const [needsSpareParts, setNeedsSpareParts] = React.useState(false)
 
   return (
     <Dialog>
       <form>
         <DialogTrigger asChild>
-          <Button variant="outline">פתח דיאלוג</Button>
+          <Button variant="outline" disabled={!isEnabled}>פתח דיאלוג</Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-2xl" dir="rtl">
           <DialogHeader>
