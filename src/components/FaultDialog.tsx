@@ -13,30 +13,90 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import * as React from "react"
 
 export function FaultDialog() {
+  const [needsSpareParts, setNeedsSpareParts] = React.useState(false)
+
   return (
     <Dialog>
       <form>
         <DialogTrigger asChild>
           <Button variant="outline">פתח דיאלוג</Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px]" dir="rtl">
+        <DialogContent className="sm:max-w-2xl" dir="rtl">
           <DialogHeader>
-            <DialogTitle>ערוך פרופיל</DialogTitle>
+            <DialogTitle>דיווח על תקלה</DialogTitle>
             <DialogDescription>
-              בצע שינויים בפרופיל שלך כאן. לחץ על שמור כשתסיים.
+              מלא את פרטי התקלה. לחץ על שמור כשתסיים.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4">
-            <div className="grid gap-3">
-              <Label htmlFor="name-1">שם</Label>
-              <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
+          <div className="grid gap-6 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="fault-description" className="text-right">
+                תיאור התקלה
+              </Label>
+              <Textarea id="fault-description" name="faultDescription" className="col-span-3" />
             </div>
-            <div className="grid gap-3">
-              <Label htmlFor="username-1">שם משתמש</Label>
-              <Input id="username-1" name="username" defaultValue="@peduarte" />
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="fault-date" className="text-right">
+                תאריך התקלה
+              </Label>
+              <Input id="fault-date" name="faultDate" type="date" className="col-span-3" />
             </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="fault-fix-eta" className="text-right">
+                זמן משוער לתיקון (שעות)
+              </Label>
+              <Select name="faultFixEta">
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="בחר זמן" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="12">~12</SelectItem>
+                  <SelectItem value="24">~24</SelectItem>
+                  <SelectItem value="36">~36</SelectItem>
+                  <SelectItem value="48">~48</SelectItem>
+                  <SelectItem value="72">+72</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center space-x-2 space-x-reverse">
+              <Switch id="spare-parts-needed" onCheckedChange={setNeedsSpareParts} />
+              <Label htmlFor="spare-parts-needed">נדרשים חלקי חילוף</Label>
+            </div>
+            {needsSpareParts && (
+              <div className="grid gap-6 rounded-lg border p-4">
+                <h4 className="font-semibold">הזמנת חלקי חילוף</h4>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="spare-part-name">שם החלק</Label>
+                    <Input id="spare-part-name" name="sparePartName" />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="catalog-id">מספר קטלוגי</Label>
+                    <Input id="catalog-id" name="catalogId" />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="order-status">סטטוס הזמנה</Label>
+                    <Input id="order-status" name="orderStatus" />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="order-id">מספר הזמנה</Label>
+                    <Input id="order-id" name="orderId" />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <DialogClose asChild>
