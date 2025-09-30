@@ -49,7 +49,7 @@ export function DataTable<TData, TValue>({
   facets = [],
   initialVisibility,
   dir = "ltr",
-  searchPlaceholder = "Search…",
+  searchPlaceholder = "חיפוש...",
   defaultPageSize = 10,
   pageSizeOptions = [10, 20, 50, 100],
   meta,
@@ -143,7 +143,7 @@ export function DataTable<TData, TValue>({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="h-9">
-              View <ChevronDown className="ms-2 h-4 w-4" />
+              תצוגה <ChevronDown className="ms-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
@@ -189,7 +189,7 @@ export function DataTable<TData, TValue>({
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results
+                  אין תוצאות
                 </TableCell>
               </TableRow>
             )}
@@ -202,7 +202,7 @@ export function DataTable<TData, TValue>({
         {/* Left: page size + range */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-sm">Rows per page</span>
+            <span className="text-sm">שורות בעמוד</span>
             <select
               className="h-9 rounded-md border bg-transparent px-2 text-sm"
               value={pageSize}
@@ -216,7 +216,7 @@ export function DataTable<TData, TValue>({
             </select>
           </div>
           <span className="text-sm tabular-nums">
-            {from}-{to} of {total}
+            {from}-{to} מתוך {total}
           </span>
         </div>
 
@@ -227,22 +227,22 @@ export function DataTable<TData, TValue>({
             size="icon"
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
-            aria-label="First page"
+            aria-label="עמוד ראשון"
           >
-            <ChevronsLeft className="h-4 w-4" />
+            <ChevronsRight className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            aria-label="Previous page"
+            aria-label="עמוד קודם"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" />
           </Button>
 
           <span className="text-sm">
-            Page <strong>{pageIndex + 1}</strong> / {table.getPageCount() || 1}
+            עמוד <strong>{pageIndex + 1}</strong> / {table.getPageCount() || 1}
           </span>
 
           <Button
@@ -250,23 +250,23 @@ export function DataTable<TData, TValue>({
             size="icon"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            aria-label="Next page"
+            aria-label="עמוד הבא"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
-            aria-label="Last page"
+            aria-label="עמוד אחרון"
           >
-            <ChevronsRight className="h-4 w-4" />
+            <ChevronsLeft className="h-4 w-4" />
           </Button>
 
           {/* Go to page */}
           <label className="ms-2 flex items-center gap-2 text-sm">
-            Go to
+            עבור לעמוד
             <Input
               type="number"
               className="h-9 w-16"

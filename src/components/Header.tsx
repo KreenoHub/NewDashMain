@@ -16,12 +16,12 @@ export function Header() {
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
       <Link href="/" className="flex items-center gap-2">
-        <span className="text-lg font-semibold">MyApp</span>
+        <span className="text-lg font-semibold">האפליקציה שלי</span>
       </Link>
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
-            <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+            <NavigationMenuTrigger>תחילת עבודה</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className="grid gap-3 p-6 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
                 <li className="row-span-3">
@@ -34,59 +34,54 @@ export function Header() {
                         shadcn/ui
                       </div>
                       <p className="text-sm leading-tight text-muted-foreground">
-                        Beautifully designed components that you can copy and
-                        paste into your apps. Accessible. Customizable. Open
-                        Source.
+                        רכיבים מעוצבים להפליא שתוכלו להעתיק ולהדביק לאפליקציות שלכם. נגיש. ניתן להתאמה אישית. קוד פתוח.
                       </p>
                     </a>
                   </NavigationMenuLink>
                 </li>
-                <ListItem href="#" title="Introduction">
-                  Re-usable components built using Radix UI and Tailwind CSS.
+                <ListItem href="#" title="מבוא">
+                  רכיבים לשימוש חוזר שנבנו באמצעות Radix UI ו-Tailwind CSS.
                 </ListItem>
-                <ListItem href="#" title="Installation">
-                  How to install dependencies and structure your app.
+                <ListItem href="#" title="התקנה">
+                  כיצד להתקין תלויות ולבנות את האפליקציה שלך.
                 </ListItem>
-                <ListItem href="#" title="Typography">
-                  Styles for headings, paragraphs, lists...etc
+                <ListItem href="#" title="טיפוגרפיה">
+                  סגנונות לכותרות, פסקאות, רשימות... וכו'
                 </ListItem>
               </ul>
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+            <NavigationMenuTrigger>רכיבים</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
-                <ListItem href="#" title="Alert Dialog">
-                  A modal dialog that interrupts the user with important content
-                  and expects a response.
+                <ListItem href="#" title="דיאלוג התראה">
+                  דיאלוג מודאלי המפריע למשתמש עם תוכן חשוב ומצפה לתגובה.
                 </ListItem>
-                <ListItem href="#" title="Hover Card">
-                  For sighted users to preview content available behind a link.
+                <ListItem href="#" title="כרטיס ריחוף">
+                  למשתמשים רואים לתצוגה מקדימה של תוכן זמין מאחורי קישור.
                 </ListItem>
-                <ListItem href="#" title="Progress">
-                  Displays an indicator showing the completion progress of a
-                  task, typically displayed as a progress bar.
+                <ListItem href="#" title="התקדמות">
+                  מציג מחוון המראה את התקדמות השלמת המשימה, בדרך כלל מוצג כסרגל התקדמות.
                 </ListItem>
-                <ListItem href="#" title="Scroll-area">
-                  Visually or semantically separates content.
+                <ListItem href="#" title="אזור גלילה">
+                  מפריד חזותית או סמנטית תוכן.
                 </ListItem>
-                <ListItem href="#" title="Tabs">
-                  A set of layered sections of content—known as tab panels—that
-                  are displayed one at a time.
+                <ListItem href="#" title="לשוניות">
+                  קבוצה של מקטעי תוכן שכבתיים - הידועים כלוחות לשוניות - המוצגים אחד בכל פעם.
                 </ListItem>
-                <ListItem href="#" title="Tooltip">
-                  A popup that displays information related to an element when
-                  the element receives keyboard focus or the mouse hovers over
-                  it.
+                <ListItem href="#" title="הסבר קצר">
+                  חלונית קופצת המציגה מידע הקשור לרכיב כאשר הרכיב מקבל מיקוד במקלדת או שהעכבר מרחף מעליו.
                 </ListItem>
               </ul>
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/data">Data</Link>
-            </NavigationMenuLink>
+            <Link href="/data" legacyBehavior passHref>
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                נתונים
+              </NavigationMenuLink>
+            </Link>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>

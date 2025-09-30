@@ -27,7 +27,7 @@ export default function DataPage() {
   const columns: ColumnDef<Payment>[] = [
     {
       accessorKey: "status",
-      header: "Status",
+      header: "סטטוס",
       cell: ({ row, table, getValue }) => {
         const initialValue = getValue() as string;
         const [value, setValue] = React.useState(initialValue);
@@ -53,7 +53,7 @@ export default function DataPage() {
     },
     {
       accessorKey: "email",
-      header: "Email",
+      header: "אימייל",
       cell: ({ row, table, getValue }) => {
         const initialValue = getValue() as string;
         const [value, setValue] = React.useState(initialValue);
@@ -79,7 +79,7 @@ export default function DataPage() {
     },
     {
       accessorKey: "amount",
-      header: "Amount",
+      header: "סכום",
       cell: ({ row, table, getValue }) => {
         const initialValue = getValue() as number;
         const [value, setValue] = React.useState(initialValue);
