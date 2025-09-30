@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FaultDialog } from "@/components/FaultDialog";
 import { Button } from "@/components/ui/button";
+import { db } from "@/lib/firebase";
+import { collection, doc, setDoc } from "firebase/firestore";
 
 type Payment = {
   id: string;
@@ -44,6 +46,25 @@ export default function DataPage() {
       })
     );
   }, []);
+
+  const handleSaveToDb = async () => {
+    const vehiclesCollection = collection(db, "vehicles");
+    try {
+      for (const row of data) {
+        // Using 'zain' as the VehicleSerial and document ID
+        const vehicleDocRef = doc(vehiclesCollection, String(row.zain));
+        const { id, ...rowData } = row; // Omit the local 'id' field if not needed in Firestore
+        await setDoc(vehicleDocRef, {
+          VehicleSerial: row.zain,
+          ...rowData,
+        });
+      }
+      alert("Data saved to Firestore successfully!");
+    } catch (error) {
+      console.error("Error saving data to Firestore: ", error);
+      alert("Failed to save data to Firestore.");
+    }
+  };
 
   const columns: ColumnDef<Payment>[] = [
     {
@@ -216,6 +237,9 @@ export default function DataPage() {
     <>
       <Header />
       <main className="container mx-auto py-10">
+        <div className="mb-4 flex justify-end">
+            <Button onClick={handleSaveToDb}>שמור ב-DB</Button>
+        </div>
         <DataTable columns={columns} data={data} meta={{ updateData }} dir="rtl" />
       </main>
     </>
