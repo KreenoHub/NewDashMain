@@ -77,11 +77,9 @@ export function Header() {
             </NavigationMenuContent>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <Link href="/data" passHref legacyBehavior>
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                נתונים
-              </NavigationMenuLink>
-            </Link>
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/data">נתונים</Link>
+            </NavigationMenuLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
