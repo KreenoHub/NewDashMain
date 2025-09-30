@@ -19,15 +19,29 @@ type Payment = {
 };
 
 const initialData: Payment[] = [
-  { id: "m5gr84i9", zain: 1, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "כן", notes: "אין" },
+  { id: "m5gr84i9", zain: 1, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "", notes: "אין" },
   { id: "3u1reuv4", zain: 2, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: false, faultCard: "לא", notes: "בדיקה" },
-  { id: "derv1ws0", zain: 3, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: true, faultCard: "כן", notes: "אין" },
-  { id: "5kma53ae", zain: 4, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "לא", notes: "בטיפול" },
+  { id: "derv1ws0", zain: 3, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: true, faultCard: "", notes: "אין" },
+  { id: "5kma53ae", zain: 4, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "", notes: "בטיפול" },
   { id: "bhqecj4p", zain: 5, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: false, faultCard: "כן", notes: "תקול" },
 ];
 
 export default function DataPage() {
   const [data, setData] = React.useState(initialData);
+
+  const updateData = React.useCallback((rowIndex: number, columnId: string, value: any) => {
+    setData((old) =>
+      old.map((row, index) => {
+        if (index === rowIndex) {
+          return {
+            ...old[rowIndex],
+            [columnId]: value,
+          };
+        }
+        return row;
+      })
+    );
+  }, []);
 
   const columns: ColumnDef<Payment>[] = [
     {
@@ -177,7 +191,7 @@ export default function DataPage() {
             setValue(""); 
             updateData(row.index, "faultCard", "");
           }
-        }, [isFit]);
+        }, [isFit, row.index, updateData]);
         
         return (
           <Input
@@ -217,20 +231,6 @@ export default function DataPage() {
       },
     },
   ];
-
-  const updateData = (rowIndex: number, columnId: string, value: any) => {
-    setData((old) =>
-      old.map((row, index) => {
-        if (index === rowIndex) {
-          return {
-            ...old[rowIndex],
-            [columnId]: value,
-          };
-        }
-        return row;
-      })
-    );
-  };
 
   return (
     <>
