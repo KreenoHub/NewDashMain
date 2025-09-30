@@ -162,21 +162,30 @@ export default function DataPage() {
         const initialValue = getValue() as string;
         const [value, setValue] = React.useState(initialValue);
         const { updateData } = table.options.meta as any;
+        const isFit = row.getValue("fitness") as boolean;
 
         const onBlur = () => {
           updateData(row.index, "faultCard", value);
         };
-        
+
         React.useEffect(() => {
           setValue(initialValue)
-        }, [initialValue])
+        }, [initialValue]);
 
+        React.useEffect(() => {
+          if (isFit) {
+            setValue(""); 
+            updateData(row.index, "faultCard", "");
+          }
+        }, [isFit]);
+        
         return (
           <Input
-            value={value}
+            value={isFit ? "" : value}
             onChange={(e) => setValue(e.target.value)}
             onBlur={onBlur}
             className="w-full"
+            disabled={isFit}
           />
         );
       },
