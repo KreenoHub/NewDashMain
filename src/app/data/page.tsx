@@ -6,6 +6,7 @@ import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FaultTab } from "@/components/FaultTab";
 
 type Payment = {
   id: string;
@@ -237,6 +238,9 @@ export default function DataPage() {
       <Header />
       <main className="container mx-auto py-10">
         <DataTable columns={columns} data={data} meta={{ updateData }} dir="rtl" />
+        <div className="mt-8 flex justify-center">
+            <FaultTab />
+        </div>
       </main>
     </>
   );
