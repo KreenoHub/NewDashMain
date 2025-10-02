@@ -6,7 +6,7 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, addDoc, serverTimestamp, doc, getDoc, updateDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, getDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import {
   Dialog,
   DialogContent,
@@ -152,8 +152,13 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (!formData.serialId) {
+            alert("Serial ID is required.");
+            return;
+        }
         try {
-            await addDoc(collection(db, "vehicles"), {
+            const vehicleRef = doc(db, "vehicles", formData.serialId);
+            await setDoc(vehicleRef, {
                 serialId: formData.serialId,
                 platformType: formData.platformType,
                 battalionId: formData.battalionId,
