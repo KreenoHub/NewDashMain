@@ -38,7 +38,7 @@ export default function DataPage() {
       // 3. /battalions/{battalionId}
       const battalion51Ref = doc(db, "battalions", "bat-51");
       batch.set(battalion51Ref, {
-        name: "Battalion 51",
+        name: "גדוד 51",
         location: "South District",
         commanderId: "uid_cmdr_001",
         vehiclesTotal: 120,
@@ -47,7 +47,7 @@ export default function DataPage() {
 
       const battalion13Ref = doc(db, "battalions", "bat-13");
       batch.set(battalion13Ref, {
-        name: "Battalion 13",
+        name: "גדוד 13",
         location: "North District",
         commanderId: "uid_cmdr_002",
         vehiclesTotal: 110,
