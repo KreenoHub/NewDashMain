@@ -6,7 +6,7 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, doc, getDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, getDoc, updateDoc, setDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
 import {
   Dialog,
   DialogContent,
@@ -17,11 +17,23 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Trash2 } from "lucide-react";
 
 type Vehicle = {
   id: string;
@@ -137,7 +149,7 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
             setFormData(prev => ({...prev, battalionId: battalions[0].id }))
         }
 
-    }, [vehicleOptions, battalions, formData.platformType, formData.availability, formData.base, formData.area, formData.battalionId]);
+    }, [vehicleOptions, battalions]);
 
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -253,7 +265,7 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                                 { !vehicleOptions.bases ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.bases?.map(base => (
+                                     vehicleOptions.bases.map(base => (
                                         <SelectItem key={base} value={base}>{base}</SelectItem>
                                      ))
                                 )}
@@ -270,7 +282,7 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                                 { !vehicleOptions.areas ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.areas?.map(area => (
+                                     vehicleOptions.areas.map(area => (
                                         <SelectItem key={area} value={area}>{area}</SelectItem>
                                      ))
                                 )}
@@ -306,7 +318,6 @@ export default function VehAvailabilityPage() {
         const vehicleRef = doc(db, "vehicles", vehicleId);
         try {
             const updatePayload: { [key: string]: any } = {
-                [field]: value,
                 lastUpdatedAt: serverTimestamp()
             };
 
@@ -314,17 +325,29 @@ export default function VehAvailabilityPage() {
             if (field.startsWith('location.')) {
                 const vehicle = vehicles.find(v => v.id === vehicleId);
                 if (vehicle) {
-                    const newLocation = { ...vehicle.location, [field.split('.')[1]]: value };
+                    const fieldName = field.split('.')[1];
+                    const newLocation = { ...vehicle.location, [fieldName]: value };
                     updatePayload['location'] = newLocation;
-                    // remove the dot notation field if we are sending the whole object
-                    delete updatePayload[field];
                 }
+            } else {
+                 updatePayload[field] = value;
             }
             await updateDoc(vehicleRef, updatePayload);
         } catch (error) {
             console.error("Error updating vehicle:", error);
         }
     };
+
+    const deleteVehicle = async (vehicleId: string) => {
+        const vehicleRef = doc(db, "vehicles", vehicleId);
+        try {
+            await deleteDoc(vehicleRef);
+            console.log("Vehicle deleted successfully");
+        } catch (error) {
+            console.error("Error deleting vehicle:", error);
+        }
+    };
+
 
     const columns = React.useMemo<ColumnDef<Vehicle>[]>(() => [
         { accessorKey: "serialId", header: "צ'" },
@@ -410,6 +433,37 @@ export default function VehAvailabilityPage() {
                 return <span>{timestamp?.toDate().toLocaleString() || 'N/A'}</span>
             }
         },
+        {
+            id: 'actions',
+            header: "פעולות",
+            cell: ({ row, table }) => {
+                const vehicle = row.original;
+                return (
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent dir="rtl">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    לא ניתן לבטל פעולה זו. הדבר ימחק לצמיתות את הרכב
+                                    וכל הנתונים המשויכים אליו.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => (table.options.meta as any)?.deleteVehicle(vehicle.id)}>
+                                    מחק
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                )
+            }
+        }
     ], [battalions, vehicleOptions]);
 
     const loading = vehiclesLoading || battalionsLoading || optionsLoading;
@@ -456,6 +510,7 @@ export default function VehAvailabilityPage() {
                     searchableColumns={["serialId", "platformType", "battalionId"]} 
                     meta={{ 
                         updateData: updateVehicleData,
+                        deleteVehicle: deleteVehicle,
                         battalions,
                         vehicleOptions 
                     }}
@@ -464,3 +519,5 @@ export default function VehAvailabilityPage() {
         </>
     );
 }
+
+    
