@@ -161,8 +161,8 @@ export default function DataPage() {
       // 7. /config/vehicleOptions
       const configRef = doc(db, "config", "vehicleOptions");
       batch.set(configRef, {
-        availability: ["AVAILABLE", "IN_MAINT", "OUT_OF_SERVICE"],
-        platformTypes: ["NAMER", "WOLVERINE", "MERKAVA MK4", "EITAN"],
+        availability: ["כשיר","לא כשיר","כשיר מלחמה"],
+        platformTypes: ["נמר","סימן4","סימן4 מלאר","דחפור","באגר","האמר","אושקוש","נגמש","מיוחד","רובוטיקה"],
         bases: ["מגנן 12", "מגנן 13", "מגנן 51", "מגנן 631", "במק"],
         areas: ["מרחב לחימה", "שכ", "שטחנו", "נפח", "שיקום"]
       });
