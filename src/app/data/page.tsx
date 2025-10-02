@@ -168,7 +168,6 @@ export default function DataPage() {
           <Input
             type="number"
             value={value}
-            defaultValue={initialValue}
             onChange={(e) => setValue(Number(e.target.value))}
             onBlur={onBlur}
             className="w-full"
@@ -191,7 +190,6 @@ export default function DataPage() {
         return (
           <Input
             value={value}
-            defaultValue={initialValue}
             onChange={(e) => setValue(e.target.value)}
             onBlur={onBlur}
             className="w-full"
@@ -214,7 +212,6 @@ export default function DataPage() {
         return (
           <Input
             value={value}
-            defaultValue={initialValue}
             onChange={(e) => setValue(e.target.value)}
             onBlur={onBlur}
             className="w-full"
@@ -237,7 +234,6 @@ export default function DataPage() {
         return (
           <Input
             value={value}
-            defaultValue={initialValue}
             onChange={(e) => setValue(e.target.value)}
             onBlur={onBlur}
             className="w-full"
@@ -293,7 +289,6 @@ export default function DataPage() {
         return (
           <Input
             value={value}
-            defaultValue={initialValue}
             onChange={(e) => setValue(e.target.value)}
             onBlur={onBlur}
             className="w-full"
