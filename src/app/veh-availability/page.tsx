@@ -323,47 +323,14 @@ export default function VehAvailabilityPage() {
 
     const columns = React.useMemo<ColumnDef<Vehicle>[]>(() => [
         { accessorKey: "serialId", header: "צ'" },
-        { 
-            accessorKey: "platformType", 
-            header: "סוג פלטפורמה",
-            cell: ({ row, table }) => {
-                const platformType = row.getValue("platformType") as string;
-                const options = (table.options.meta as any)?.vehicleOptions?.platformTypes || [];
-                return (
-                     <Select
-                        value={platformType}
-                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'platformType', newValue)}
-                    >
-                        <SelectTrigger className="w-[140px]">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {options.map((opt: string) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                )
-            }
-        },
+        { accessorKey: "platformType", header: "סוג פלטפורמה" },
         { 
             accessorKey: "battalionId", 
             header: "גדוד",
-            cell: ({ row, table }) => {
+            cell: ({ row }) => {
                 const battalionId = row.getValue("battalionId") as string;
-                const battalions = (table.options.meta as any)?.battalions || [];
-                const currentBattalion = battalions.find((b: Battalion) => b.id === battalionId);
-                return (
-                    <Select
-                        value={battalionId}
-                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'battalionId', newValue)}
-                    >
-                        <SelectTrigger className="w-[120px]">
-                            <SelectValue placeholder="בחר גדוד">{currentBattalion?.name || battalionId}</SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                            {battalions.map((b: Battalion) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                )
+                const battalion = battalions.find((b: Battalion) => b.id === battalionId);
+                return <span>{battalion?.name || battalionId}</span>
             }
         },
         { 
