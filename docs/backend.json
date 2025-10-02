@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Application user profile and role information.",
+      "type": "object",
+      "properties": {
+        "personalId": {
+          "type": "string",
+          "description": "The user's personal identification number."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role in the application.",
+          "enum": ["technician", "commander", "viewer"]
+        },
+        "battalionId": {
+          "type": "string",
+          "description": "The ID of the battalion the user belongs to."
+        }
+      },
+      "required": ["personalId", "role", "battalionId"]
+    },
+    "WhitelistEntry": {
+      "title": "Whitelist Entry",
+      "description": "Defines users who are allowed to log in, based on their personal ID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "The role to be assigned to the user upon login.",
+          "enum": ["technician", "commander", "viewer"]
+        },
+        "battalionId": {
+          "type": "string",
+          "description": "The battalion ID to be assigned to the user upon login."
+        }
+      },
+      "required": ["role", "battalionId"]
+    },
+    "Battalion": {
+      "title": "Battalion",
+      "description": "Represents a battalion, including its structure and vehicle readiness roll-ups.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "commanderId": {
+          "type": "string",
+          "description": "The UID of the commander from the /users collection."
+        },
+        "vehiclesTotal": {
+          "type": "number"
+        },
+        "vehiclesAvailable": {
+          "type": "number"
+        }
+      },
+      "required": ["name", "location", "commanderId", "vehiclesTotal", "vehiclesAvailable"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Represents a single vehicle and its current status.",
+      "type": "object",
+      "properties": {
+        "serialId": {
+          "type": "string"
+        },
+        "platformType": {
+          "type": "string",
+          "description": "e.g., 'NAMER', 'WOLVERINE'"
+        },
+        "battalionId": {
+          "type": "string"
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["AVAILABLE", "IN_MAINT", "OUT_OF_SERVICE"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "base": { "type": "string" },
+            "area": { "type": "string" }
+          },
+          "required": ["base", "area"]
+        },
+        "unitDeployment": {
+          "type": "string",
+          "description": "e.g., 'Coy A / Plt 2'"
+        },
+        "statusNotes": {
+          "type": "string"
+        },
+        "healthScore": {
+          "type": "number"
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "archived": {
+          "type": "boolean"
+        }
+      },
+      "required": ["serialId", "platformType", "battalionId", "availability", "location", "lastUpdatedAt", "archived"]
+    },
+    "Fault": {
+      "title": "Vehicle Fault",
+      "description": "An open or closed fault associated with a specific vehicle.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        },
+        "discoveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "discoveredBy": {
+          "type": "string",
+          "description": "The UID of the user who discovered the fault."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "IN_PROGRESS", "RESOLVED", "DEFERRED"]
+        },
+        "etaFix": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "platformData": {
+          "type": "object",
+          "description": "Optional map for platform-specific extra data."
+        }
+      },
+      "required": ["title", "severity", "discoveredAt", "discoveredBy", "status"]
+    },
+    "MaintenanceLog": {
+      "title": "Maintenance Log",
+      "description": "An immutable log entry for maintenance performed on a vehicle.",
+      "type": "object",
+      "properties": {
+        "performedBy": {
+          "type": "string",
+          "description": "The UID of the user who performed the maintenance."
+        },
+        "action": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "partsUsed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "partId": { "type": "string" },
+              "qty": { "type": "number" }
+            },
+            "required": ["partId", "qty"]
+          }
+        }
+      },
+      "required": ["performedBy", "action", "timestamp"]
+    },
+    "SparePartRequest": {
+      "title": "Spare Part Request",
+      "description": "A request for one or more spare parts, tied to a vehicle and optionally a fault.",
+      "type": "object",
+      "properties": {
+        "vehicleId": {
+          "type": "string"
+        },
+        "faultId": {
+          "type": ["string", "null"]
+        },
+        "requestedBy": {
+          "type": "string",
+          "description": "The UID of the user who made the request."
+        },
+        "battalionId": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sparePartName": { "type": "string" },
+              "catalogId": { "type": "string" },
+              "quantity": { "type": "number" },
+              "orderStatus": {
+                "type": "string",
+                "enum": ["NotOrdered", "Ordered", "Approved", "Declined", "Arrived", "InUnitStock"]
+              },
+              "orderId": { "type": ["string", "null"] }
+            },
+            "required": ["sparePartName", "catalogId", "quantity", "orderStatus"]
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "APPROVED", "DECLINED", "FULFILLED", "CANCELLED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["vehicleId", "requestedBy", "battalionId", "items", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Item",
+      "description": "Represents a single item in the spare parts inventory.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "location": {
+          "type": "string",
+          "description": "e.g., bin/rack location in a warehouse."
+        },
+        "catalogId": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "category", "quantity", "catalogId"]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores application user profiles and role information."
+    },
+    "/whitelist/{personalId}": {
+      "schema": { "$ref": "#/entities/WhitelistEntry" },
+      "description": "A list of users allowed to access the application."
+    },
+    "/battalions/{battalionId}": {
+      "schema": { "$ref": "#/entities/Battalion" },
+      "description": "Stores information about each battalion."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "A collection of all vehicles, with their current status and details."
+    },
+    "/vehicles/{vehicleId}/faults/{faultId}": {
+      "schema": { "$ref": "#/entities/Fault" },
+      "description": "A subcollection containing all reported faults for a specific vehicle."
+    },
+    "/vehicles/{vehicleId}/maintenanceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/MaintenanceLog" },
+      "description": "An immutable subcollection of maintenance logs for a specific vehicle."
+    },
+    "/sparePartRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SparePartRequest" },
+      "description": "A collection of requests for spare parts."
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Stores the current inventory of spare parts."
+    }
+  }
+}
