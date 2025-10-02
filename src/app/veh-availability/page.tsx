@@ -6,7 +6,7 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "firebase/firestore";
 import {
   Dialog,
   DialogContent,
@@ -62,10 +62,47 @@ function useCollection<T>(collectionName: string) {
     }, [collectionName]);
   
     return { data, loading, error };
-  }
+}
+
+type VehicleOptions = {
+    availability: string[];
+    platformTypes: string[];
+};
+
+// Custom hook to fetch config options from Firestore
+function useConfigOptions(docPath: string) {
+    const [options, setOptions] = React.useState<VehicleOptions>({ availability: [], platformTypes: [] });
+    const [loading, setLoading] = React.useState(true);
+    const [error, setError] = React.useState<Error | null>(null);
+
+    React.useEffect(() => {
+        const fetchOptions = async () => {
+            try {
+                const docRef = doc(db, docPath);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    setOptions(docSnap.data() as VehicleOptions);
+                } else {
+                    console.log("No such document!");
+                }
+            } catch (err) {
+                setError(err instanceof Error ? err : new Error("An unknown error occurred"));
+                console.error("Error fetching config options: ", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchOptions();
+    }, [docPath]);
+
+    return { options, loading, error };
+}
+
 
 function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => void }) {
     const [isOpen, setIsOpen] = React.useState(false);
+    const { options: vehicleOptions, loading: optionsLoading, error: optionsError } = useConfigOptions("config/vehicleOptions");
     const [formData, setFormData] = React.useState({
         serialId: "",
         platformType: "",
@@ -78,13 +115,25 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
         healthScore: "100",
     });
 
+    React.useEffect(() => {
+        // Set default platformType when options load
+        if (vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
+            setFormData(prev => ({ ...prev, platformType: vehicleOptions.platformTypes[0] }));
+        }
+        // Set default availability when options load
+        if (vehicleOptions.availability.length > 0 && !formData.availability) {
+            setFormData(prev => ({ ...prev, availability: vehicleOptions.availability[0] as Vehicle['availability'] }));
+        }
+    }, [vehicleOptions, formData.platformType, formData.availability]);
+
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleSelectChange = (name: string, value: string) => {
-        setFormData((prev) => ({ ...prev, [name]: value as Vehicle['availability'] }));
+        setFormData((prev) => ({ ...prev, [name]: value }));
     };
     
 
@@ -123,7 +172,20 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="platformType" className="text-right">סוג פלטפורמה</Label>
-                        <Input id="platformType" name="platformType" value={formData.platformType} onChange={handleChange} className="col-span-3" />
+                        <Select name="platformType" value={formData.platformType} onValueChange={(value) => handleSelectChange("platformType", value)}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="בחר סוג פלטפורמה" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {optionsLoading ? (
+                                    <SelectItem value="loading" disabled>טוען...</SelectItem>
+                                ) : (
+                                    vehicleOptions.platformTypes.map(type => (
+                                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                                    ))
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="battalionId" className="text-right">מזהה גדוד</Label>
@@ -136,9 +198,13 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 <SelectValue placeholder="בחר זמינות" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="AVAILABLE">זמין</SelectItem>
-                                <SelectItem value="IN_MAINT">בתחזוקה</SelectItem>
-                                <SelectItem value="OUT_OF_SERVICE">לא שמיש</SelectItem>
+                               {optionsLoading ? (
+                                    <SelectItem value="loading" disabled>טוען...</SelectItem>
+                                ) : (
+                                     vehicleOptions.availability.map(status => (
+                                        <SelectItem key={status} value={status}>{status}</SelectItem>
+                                     ))
+                                )}
                             </SelectContent>
                         </Select>
                     </div>
