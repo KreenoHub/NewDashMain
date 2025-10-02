@@ -6,7 +6,7 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, addDoc, serverTimestamp, doc, getDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, addDoc, serverTimestamp, doc, getDoc, updateDoc } from "firebase/firestore";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,6 @@ type Vehicle = {
   battalionId: string;
   availability: "כשיר" | "לא כשיר" | "כשיר מלחמה";
   location: { base: string; area: string };
-  unitDeployment: string;
   statusNotes: string;
   healthScore: number;
   lastUpdatedAt: any; // Firestore timestamp
@@ -107,10 +106,8 @@ function useConfigOptions(docPath: string) {
 }
 
 
-function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => void }) {
+function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: { onVehicleCreated: () => void, battalions: Battalion[], vehicleOptions: Partial<VehicleOptions> }) {
     const [isOpen, setIsOpen] = React.useState(false);
-    const { options: vehicleOptions, loading: optionsLoading, error: optionsError } = useConfigOptions("config/vehicleOptions");
-    const { data: battalions, loading: battalionsLoading, error: battalionsError } = useCollection<Battalion>("battalions");
     
     const [formData, setFormData] = React.useState({
         serialId: "",
@@ -124,23 +121,23 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
     });
 
     React.useEffect(() => {
-        if (!optionsLoading && vehicleOptions.platformTypes && vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
-            setFormData(prev => ({ ...prev, platformType: vehicleOptions.platformTypes[0] }));
+        if (vehicleOptions.platformTypes && vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
+            setFormData(prev => ({ ...prev, platformType: vehicleOptions.platformTypes![0] }));
         }
-        if (!optionsLoading && vehicleOptions.availability && vehicleOptions.availability.length > 0 && !formData.availability) {
-            setFormData(prev => ({ ...prev, availability: vehicleOptions.availability[0] as Vehicle['availability'] }));
+        if (vehicleOptions.availability && vehicleOptions.availability.length > 0 && !formData.availability) {
+            setFormData(prev => ({ ...prev, availability: vehicleOptions.availability![0] as Vehicle['availability'] }));
         }
-        if (!optionsLoading && vehicleOptions.bases && vehicleOptions.bases.length > 0 && !formData.base) {
-            setFormData(prev => ({ ...prev, base: vehicleOptions.bases[0] }));
+        if (vehicleOptions.bases && vehicleOptions.bases.length > 0 && !formData.base) {
+            setFormData(prev => ({ ...prev, base: vehicleOptions.bases![0] }));
         }
-        if (!optionsLoading && vehicleOptions.areas && vehicleOptions.areas.length > 0 && !formData.area) {
-            setFormData(prev => ({ ...prev, area: vehicleOptions.areas[0] }));
+        if (vehicleOptions.areas && vehicleOptions.areas.length > 0 && !formData.area) {
+            setFormData(prev => ({ ...prev, area: vehicleOptions.areas![0] }));
         }
-        if (!battalionsLoading && battalions.length > 0 && !formData.battalionId) {
+        if (battalions.length > 0 && !formData.battalionId) {
             setFormData(prev => ({...prev, battalionId: battalions[0].id }))
         }
 
-    }, [vehicleOptions, battalions, optionsLoading, battalionsLoading, formData.platformType, formData.availability, formData.base, formData.area, formData.battalionId]);
+    }, [vehicleOptions, battalions, formData.platformType, formData.availability, formData.base, formData.area, formData.battalionId]);
 
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -157,9 +154,13 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
         event.preventDefault();
         try {
             await addDoc(collection(db, "vehicles"), {
-                ...formData,
-                healthScore: Number(formData.healthScore),
+                serialId: formData.serialId,
+                platformType: formData.platformType,
+                battalionId: formData.battalionId,
+                availability: formData.availability,
                 location: { base: formData.base, area: formData.area },
+                healthScore: Number(formData.healthScore),
+                statusNotes: formData.statusNotes,
                 archived: false,
                 lastUpdatedAt: serverTimestamp(),
             });
@@ -193,7 +194,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 <SelectValue placeholder="בחר סוג פלטפורמה" />
                             </SelectTrigger>
                             <SelectContent>
-                                {optionsLoading ? (
+                                { !vehicleOptions.platformTypes ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
                                     vehicleOptions.platformTypes?.map(type => (
@@ -210,7 +211,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 <SelectValue placeholder="בחר גדוד" />
                             </SelectTrigger>
                             <SelectContent>
-                                {battalionsLoading ? (
+                                { battalions.length === 0 ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
                                     battalions.map(b => (
@@ -227,7 +228,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 <SelectValue placeholder="בחר זמינות" />
                             </SelectTrigger>
                             <SelectContent>
-                               {optionsLoading ? (
+                               { !vehicleOptions.availability ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
                                      vehicleOptions.availability?.map(status => (
@@ -244,7 +245,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 <SelectValue placeholder="בחר בסיס" />
                             </SelectTrigger>
                             <SelectContent>
-                                {optionsLoading ? (
+                                { !vehicleOptions.bases ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
                                      vehicleOptions.bases?.map(base => (
@@ -261,7 +262,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 <SelectValue placeholder="בחר אזור" />
                             </SelectTrigger>
                             <SelectContent>
-                                {optionsLoading ? (
+                                { !vehicleOptions.areas ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
                                      vehicleOptions.areas?.map(area => (
@@ -292,37 +293,142 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
 }
 
 export default function VehAvailabilityPage() {
-    const { data: vehicles, loading, error } = useCollection<Vehicle>("vehicles");
+    const { data: vehicles, loading: vehiclesLoading, error: vehiclesError } = useCollection<Vehicle>("vehicles");
+    const { data: battalions, loading: battalionsLoading, error: battalionsError } = useCollection<Battalion>("battalions");
+    const { options: vehicleOptions, loading: optionsLoading, error: optionsError } = useConfigOptions("config/vehicleOptions");
 
-    const columns: ColumnDef<Vehicle>[] = [
+    const updateVehicleData = async (vehicleId: string, field: string, value: any) => {
+        const vehicleRef = doc(db, "vehicles", vehicleId);
+        try {
+            const updatePayload: { [key: string]: any } = {
+                [field]: value,
+                lastUpdatedAt: serverTimestamp()
+            };
+
+            // If a location field is updated, we need to send the whole location object
+            if (field.startsWith('location.')) {
+                const vehicle = vehicles.find(v => v.id === vehicleId);
+                if (vehicle) {
+                    const newLocation = { ...vehicle.location, [field.split('.')[1]]: value };
+                    updatePayload['location'] = newLocation;
+                    // remove the dot notation field if we are sending the whole object
+                    delete updatePayload[field];
+                }
+            }
+            await updateDoc(vehicleRef, updatePayload);
+        } catch (error) {
+            console.error("Error updating vehicle:", error);
+        }
+    };
+
+    const columns = React.useMemo<ColumnDef<Vehicle>[]>(() => [
         { accessorKey: "serialId", header: "צ'" },
-        { accessorKey: "platformType", header: "סוג פלטפורמה" },
-        { accessorKey: "battalionId", header: "גדוד" },
+        { 
+            accessorKey: "platformType", 
+            header: "סוג פלטפורמה",
+            cell: ({ row, table }) => {
+                const platformType = row.getValue("platformType") as string;
+                const options = (table.options.meta as any)?.vehicleOptions?.platformTypes || [];
+                return (
+                     <Select
+                        value={platformType}
+                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'platformType', newValue)}
+                    >
+                        <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {options.map((opt: string) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )
+            }
+        },
+        { 
+            accessorKey: "battalionId", 
+            header: "גדוד",
+            cell: ({ row, table }) => {
+                const battalionId = row.getValue("battalionId") as string;
+                const battalions = (table.options.meta as any)?.battalions || [];
+                const currentBattalion = battalions.find((b: Battalion) => b.id === battalionId);
+                return (
+                    <Select
+                        value={battalionId}
+                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'battalionId', newValue)}
+                    >
+                        <SelectTrigger className="w-[120px]">
+                            <SelectValue placeholder="בחר גדוד">{currentBattalion?.name || battalionId}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            {battalions.map((b: Battalion) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )
+            }
+        },
         { 
             accessorKey: "availability", 
             header: "זמינות",
-            cell: ({ row }) => {
+            cell: ({ row, table }) => {
                 const availability = row.getValue("availability") as string;
-                const availabilityMap = {
-                    "AVAILABLE": "זמין",
-                    "IN_MAINT": "בתחזוקה",
-                    "OUT_OF_SERVICE": "לא שמיש",
-                    "כשיר": "כשיר",
-                    "לא כשיר": "לא כשיר",
-                    "כשיר מלחמה": "כשיר מלחמה",
-                }
-                return <span>{availabilityMap[availability as keyof typeof availabilityMap] || availability}</span>
+                const options = (table.options.meta as any)?.vehicleOptions?.availability || [];
+                return (
+                     <Select
+                        value={availability}
+                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'availability', newValue)}
+                    >
+                        <SelectTrigger className="w-[120px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {options.map((opt: string) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )
             }
         },
         { 
-            accessorKey: "location", 
-            header: "מיקום",
-            cell: ({ row }) => {
-                const location = row.getValue("location") as { base: string, area: string };
-                return <span>{location.base}, {location.area}</span>
+            accessorKey: "location.base", 
+            header: "בסיס",
+            cell: ({ row, table }) => {
+                const location = row.original.location;
+                const options = (table.options.meta as any)?.vehicleOptions?.bases || [];
+                return (
+                     <Select
+                        value={location.base}
+                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'location.base', newValue)}
+                    >
+                        <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                             {options.map((opt: string) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )
             }
         },
-        { accessorKey: "unitDeployment", header: "פריסת יחידה" },
+        { 
+            accessorKey: "location.area", 
+            header: "אזור",
+            cell: ({ row, table }) => {
+                const location = row.original.location;
+                const options = (table.options.meta as any)?.vehicleOptions?.areas || [];
+                return (
+                     <Select
+                        value={location.area}
+                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'location.area', newValue)}
+                    >
+                        <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {options.map((opt: string) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )
+            }
+        },
         { accessorKey: "healthScore", header: "ציון בריאות" },
         { 
             accessorKey: "lastUpdatedAt", 
@@ -332,7 +438,10 @@ export default function VehAvailabilityPage() {
                 return <span>{timestamp?.toDate().toLocaleString() || 'N/A'}</span>
             }
         },
-    ];
+    ], [battalions, vehicleOptions]);
+
+    const loading = vehiclesLoading || battalionsLoading || optionsLoading;
+    const error = vehiclesError || battalionsError || optionsError;
 
     if (loading) {
         return (
@@ -362,9 +471,23 @@ export default function VehAvailabilityPage() {
             <main className="container mx-auto py-10">
                 <div className="mb-4 flex justify-between">
                     <h1 className="text-2xl font-bold">זמינות כלים</h1>
-                    <CreateVehicleDialog onVehicleCreated={() => console.log('refresh maybe?')} />
+                    <CreateVehicleDialog 
+                        onVehicleCreated={() => console.log('refresh maybe?')} 
+                        battalions={battalions} 
+                        vehicleOptions={vehicleOptions} 
+                    />
                 </div>
-                <DataTable columns={columns} data={vehicles} dir="rtl" searchableColumns={["serialId", "platformType", "battalionId"]} />
+                <DataTable 
+                    columns={columns} 
+                    data={vehicles} 
+                    dir="rtl" 
+                    searchableColumns={["serialId", "platformType", "battalionId"]} 
+                    meta={{ 
+                        updateData: updateVehicleData,
+                        battalions,
+                        vehicleOptions 
+                    }}
+                />
             </main>
         </>
     );

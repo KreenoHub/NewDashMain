@@ -1,3 +1,4 @@
+
 "use client";
 import * as React from "react";
 import {
@@ -24,6 +25,12 @@ import { Separator } from "@/components/ui/separator";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 
 type Facet = { column: string; title: string; options: { label: string; value: string }[] };
+
+// Add a meta interface to extend the table's metadata
+interface ExtendedTableMeta<TData> extends TableMeta<TData> {
+  updateData: (rowIndex: number, columnId: string, value: unknown) => void;
+}
+
 
 export type DataTableProps<TData, TValue> = {
   columns: ColumnDef<TData, TValue>[];
