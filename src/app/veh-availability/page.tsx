@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Header } from "@/components/Header";
@@ -177,7 +178,7 @@ export default function VehAvailabilityPage() {
     const { data: vehicles, loading, error } = useCollection<Vehicle>("vehicles");
 
     const columns: ColumnDef<Vehicle>[] = [
-        { accessorKey: "serialId", header: "מספר סריאלי" },
+        { accessorKey: "serialId", header: "צ'" },
         { accessorKey: "platformType", header: "סוג פלטפורמה" },
         { accessorKey: "battalionId", header: "גדוד" },
         { 
