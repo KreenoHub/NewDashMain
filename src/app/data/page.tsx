@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Header } from "@/components/Header";
@@ -20,6 +21,13 @@ export default function DataPage() {
         battalionId: "bat-51",
       });
 
+      const userCmdrRef = doc(db, "users", "uid_cmdr_001");
+      batch.set(userCmdrRef, {
+        personalId: "7654321",
+        role: "commander",
+        battalionId: "bat-51",
+      });
+
       // 2. /whitelist/{personalId}
       const whitelistRef = doc(db, "whitelist", "1234567");
       batch.set(whitelistRef, {
@@ -28,13 +36,22 @@ export default function DataPage() {
       });
 
       // 3. /battalions/{battalionId}
-      const battalionRef = doc(db, "battalions", "bat-51");
-      batch.set(battalionRef, {
+      const battalion51Ref = doc(db, "battalions", "bat-51");
+      batch.set(battalion51Ref, {
         name: "Battalion 51",
         location: "South District",
         commanderId: "uid_cmdr_001",
         vehiclesTotal: 120,
         vehiclesAvailable: 93,
+      });
+
+      const battalion13Ref = doc(db, "battalions", "bat-13");
+      batch.set(battalion13Ref, {
+        name: "Battalion 13",
+        location: "North District",
+        commanderId: "uid_cmdr_002",
+        vehiclesTotal: 110,
+        vehiclesAvailable: 101,
       });
 
       // 4. /vehicles/{vehicleId}
@@ -108,7 +125,9 @@ export default function DataPage() {
       const configRef = doc(db, "config", "vehicleOptions");
       batch.set(configRef, {
         availability: ["AVAILABLE", "IN_MAINT", "OUT_OF_SERVICE"],
-        platformTypes: ["NAMER", "WOLVERINE", "MERKAVA MK4", "EITAN"]
+        platformTypes: ["NAMER", "WOLVERINE", "MERKAVA MK4", "EITAN"],
+        bases: ["Tzeelim", "Nitzanim", "Shizafon"],
+        areas: ["Hangar 1", "Hangar 2", "Hangar 3", "Workshop A", "Workshop B"]
       });
 
 

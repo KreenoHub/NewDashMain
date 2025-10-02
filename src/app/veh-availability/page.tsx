@@ -37,6 +37,11 @@ type Vehicle = {
   archived: boolean;
 };
 
+type Battalion = {
+    id: string;
+    name: string;
+};
+
 // Custom hook for Firestore collection subscription
 function useCollection<T>(collectionName: string) {
     const [data, setData] = React.useState<T[]>([]);
@@ -67,11 +72,13 @@ function useCollection<T>(collectionName: string) {
 type VehicleOptions = {
     availability: string[];
     platformTypes: string[];
+    bases: string[];
+    areas: string[];
 };
 
 // Custom hook to fetch config options from Firestore
 function useConfigOptions(docPath: string) {
-    const [options, setOptions] = React.useState<VehicleOptions>({ availability: [], platformTypes: [] });
+    const [options, setOptions] = React.useState<VehicleOptions>({ availability: [], platformTypes: [], bases: [], areas: [] });
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState<Error | null>(null);
 
@@ -103,6 +110,8 @@ function useConfigOptions(docPath: string) {
 function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => void }) {
     const [isOpen, setIsOpen] = React.useState(false);
     const { options: vehicleOptions, loading: optionsLoading, error: optionsError } = useConfigOptions("config/vehicleOptions");
+    const { data: battalions, loading: battalionsLoading, error: battalionsError } = useCollection<Battalion>("battalions");
+    
     const [formData, setFormData] = React.useState({
         serialId: "",
         platformType: "",
@@ -116,15 +125,23 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
     });
 
     React.useEffect(() => {
-        // Set default platformType when options load
-        if (vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
+        if (!optionsLoading && vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
             setFormData(prev => ({ ...prev, platformType: vehicleOptions.platformTypes[0] }));
         }
-        // Set default availability when options load
-        if (vehicleOptions.availability.length > 0 && !formData.availability) {
+        if (!optionsLoading && vehicleOptions.availability.length > 0 && !formData.availability) {
             setFormData(prev => ({ ...prev, availability: vehicleOptions.availability[0] as Vehicle['availability'] }));
         }
-    }, [vehicleOptions, formData.platformType, formData.availability]);
+        if (!optionsLoading && vehicleOptions.bases.length > 0 && !formData.base) {
+            setFormData(prev => ({ ...prev, base: vehicleOptions.bases[0] }));
+        }
+        if (!optionsLoading && vehicleOptions.areas.length > 0 && !formData.area) {
+            setFormData(prev => ({ ...prev, area: vehicleOptions.areas[0] }));
+        }
+        if (!battalionsLoading && battalions.length > 0 && !formData.battalionId) {
+            setFormData(prev => ({...prev, battalionId: battalions[0].id }))
+        }
+
+    }, [vehicleOptions, battalions, optionsLoading, battalionsLoading, formData.platformType, formData.availability, formData.base, formData.area, formData.battalionId]);
 
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -188,8 +205,21 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                         </Select>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="battalionId" className="text-right">מזהה גדוד</Label>
-                        <Input id="battalionId" name="battalionId" value={formData.battalionId} onChange={handleChange} className="col-span-3" />
+                        <Label htmlFor="battalionId" className="text-right">גדוד</Label>
+                        <Select name="battalionId" value={formData.battalionId} onValueChange={(value) => handleSelectChange("battalionId", value)}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="בחר גדוד" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {battalionsLoading ? (
+                                    <SelectItem value="loading" disabled>טוען...</SelectItem>
+                                ) : (
+                                    battalions.map(b => (
+                                        <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                                    ))
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="availability" className="text-right">זמינות</Label>
@@ -210,11 +240,37 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                     </div>
                      <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="base" className="text-right">בסיס</Label>
-                        <Input id="base" name="base" value={formData.base} onChange={handleChange} className="col-span-3" />
+                        <Select name="base" value={formData.base} onValueChange={(value) => handleSelectChange("base", value)}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="בחר בסיס" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {optionsLoading ? (
+                                    <SelectItem value="loading" disabled>טוען...</SelectItem>
+                                ) : (
+                                     vehicleOptions.bases.map(base => (
+                                        <SelectItem key={base} value={base}>{base}</SelectItem>
+                                     ))
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="area" className="text-right">אזור</Label>
-                        <Input id="area" name="area" value={formData.area} onChange={handleChange} className="col-span-3" />
+                        <Select name="area" value={formData.area} onValueChange={(value) => handleSelectChange("area", value)}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="בחר אזור" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {optionsLoading ? (
+                                    <SelectItem value="loading" disabled>טוען...</SelectItem>
+                                ) : (
+                                     vehicleOptions.areas.map(area => (
+                                        <SelectItem key={area} value={area}>{area}</SelectItem>
+                                     ))
+                                )}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="unitDeployment" className="text-right">פריסת יחידה</Label>
@@ -315,5 +371,3 @@ export default function VehAvailabilityPage() {
         </>
     );
 }
-
-    
