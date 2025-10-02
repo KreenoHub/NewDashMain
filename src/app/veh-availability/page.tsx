@@ -78,7 +78,7 @@ type VehicleOptions = {
 
 // Custom hook to fetch config options from Firestore
 function useConfigOptions(docPath: string) {
-    const [options, setOptions] = React.useState<VehicleOptions>({ availability: [], platformTypes: [], bases: [], areas: [] });
+    const [options, setOptions] = React.useState<Partial<VehicleOptions>>({});
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState<Error | null>(null);
 
@@ -125,16 +125,16 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
     });
 
     React.useEffect(() => {
-        if (!optionsLoading && vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
+        if (!optionsLoading && vehicleOptions.platformTypes && vehicleOptions.platformTypes.length > 0 && !formData.platformType) {
             setFormData(prev => ({ ...prev, platformType: vehicleOptions.platformTypes[0] }));
         }
-        if (!optionsLoading && vehicleOptions.availability.length > 0 && !formData.availability) {
+        if (!optionsLoading && vehicleOptions.availability && vehicleOptions.availability.length > 0 && !formData.availability) {
             setFormData(prev => ({ ...prev, availability: vehicleOptions.availability[0] as Vehicle['availability'] }));
         }
-        if (!optionsLoading && vehicleOptions.bases.length > 0 && !formData.base) {
+        if (!optionsLoading && vehicleOptions.bases && vehicleOptions.bases.length > 0 && !formData.base) {
             setFormData(prev => ({ ...prev, base: vehicleOptions.bases[0] }));
         }
-        if (!optionsLoading && vehicleOptions.areas.length > 0 && !formData.area) {
+        if (!optionsLoading && vehicleOptions.areas && vehicleOptions.areas.length > 0 && !formData.area) {
             setFormData(prev => ({ ...prev, area: vehicleOptions.areas[0] }));
         }
         if (!battalionsLoading && battalions.length > 0 && !formData.battalionId) {
@@ -197,7 +197,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 {optionsLoading ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                    vehicleOptions.platformTypes.map(type => (
+                                    vehicleOptions.platformTypes?.map(type => (
                                         <SelectItem key={type} value={type}>{type}</SelectItem>
                                     ))
                                 )}
@@ -231,7 +231,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                {optionsLoading ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.availability.map(status => (
+                                     vehicleOptions.availability?.map(status => (
                                         <SelectItem key={status} value={status}>{status}</SelectItem>
                                      ))
                                 )}
@@ -248,7 +248,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 {optionsLoading ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.bases.map(base => (
+                                     vehicleOptions.bases?.map(base => (
                                         <SelectItem key={base} value={base}>{base}</SelectItem>
                                      ))
                                 )}
@@ -265,7 +265,7 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                                 {optionsLoading ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.areas.map(area => (
+                                     vehicleOptions.areas?.map(area => (
                                         <SelectItem key={area} value={area}>{area}</SelectItem>
                                      ))
                                 )}
@@ -371,3 +371,5 @@ export default function VehAvailabilityPage() {
         </>
     );
 }
+
+    
