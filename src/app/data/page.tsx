@@ -163,8 +163,8 @@ export default function DataPage() {
       batch.set(configRef, {
         availability: ["AVAILABLE", "IN_MAINT", "OUT_OF_SERVICE"],
         platformTypes: ["NAMER", "WOLVERINE", "MERKAVA MK4", "EITAN"],
-        bases: ["Tzeelim", "Nitzanim", "Shizafon"],
-        areas: ["Hangar 1", "Hangar 2", "Hangar 3", "Workshop A", "Workshop B"]
+        bases: ["מגנן 12", "מגנן 13", "מגנן 51", "מגנן 631", "במק"],
+        areas: ["מרחב לחימה", "שכ", "שטחנו", "נפח", "שיקום"]
       });
 
 
