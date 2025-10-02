@@ -54,6 +54,43 @@ export default function DataPage() {
         vehiclesAvailable: 101,
       });
 
+      const battalion12Ref = doc(db, "battalions", "bat-12");
+      batch.set(battalion12Ref, {
+        name: "גדוד 12",
+        location: "Unknown",
+        commanderId: "uid_cmdr_new",
+        vehiclesTotal: 0,
+        vehiclesAvailable: 0,
+      });
+
+      const battalion631Ref = doc(db, "battalions", "bat-631");
+      batch.set(battalion631Ref, {
+        name: "גדוד 631",
+        location: "Unknown",
+        commanderId: "uid_cmdr_new",
+        vehiclesTotal: 0,
+        vehiclesAvailable: 0,
+      });
+
+      const battalion5111Ref = doc(db, "battalions", "bat-5111");
+      batch.set(battalion5111Ref, {
+        name: "גדסם",
+        location: "Unknown",
+        commanderId: "uid_cmdr_new",
+        vehiclesTotal: 0,
+        vehiclesAvailable: 0,
+      });
+
+      const battalionBrigadeRef = doc(db, "battalions", "bat-brigade");
+      batch.set(battalionBrigadeRef, {
+        name: "מפחט",
+        location: "Unknown",
+        commanderId: "uid_cmdr_new",
+        vehiclesTotal: 0,
+        vehiclesAvailable: 0,
+      });
+
+
       // 4. /vehicles/{vehicleId}
       const now = Timestamp.now();
       const vehicleRef = doc(db, "vehicles", "veh_namer_ax12345");
