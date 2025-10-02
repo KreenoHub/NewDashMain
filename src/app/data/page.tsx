@@ -1,52 +1,13 @@
 "use client";
 
 import { Header } from "@/components/Header";
-import { DataTable } from "@/components/ui/NiceTable";
-import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { FaultDialog } from "@/components/FaultDialog";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/firebase";
-import { doc, setDoc, Timestamp, collection, writeBatch } from "firebase/firestore";
+import { doc, setDoc, Timestamp, writeBatch } from "firebase/firestore";
 
-type Payment = {
-  id: string;
-  zain: number;
-  type: string;
-  framework: string;
-  location: string;
-  fitness: boolean;
-  faultCard: string;
-  notes: string;
-};
-
-const initialData: Payment[] = [
-  { id: "m5gr84i9", zain: 1, type: "סוג 1", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "", notes: "אין" },
-  { id: "3u1reuv4", zain: 2, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: false, faultCard: "לא", notes: "בדיקה" },
-  { id: "derv1ws0", zain: 3, type: "סוג 1", framework: "מסגרת ג", location: "מיקום 3", fitness: true, faultCard: "", notes: "אין" },
-  { id: "5kma53ae", zain: 4, type: "סוג 3", framework: "מסגרת א", location: "מיקום 1", fitness: true, faultCard: "", notes: "בטיפול" },
-  { id: "bhqecj4p", zain: 5, type: "סוג 2", framework: "מסגרת ב", location: "מיקום 2", fitness: false, faultCard: "כן", notes: "תקול" },
-];
 
 export default function DataPage() {
-  const [data, setData] = React.useState(initialData);
-
-  const updateData = React.useCallback((rowIndex: number, columnId: string, value: any) => {
-    setData((old) =>
-      old.map((row, index) => {
-        if (index === rowIndex) {
-          return {
-            ...old[rowIndex],
-            [columnId]: value,
-          };
-        }
-        return row;
-      })
-    );
-  }, []);
-
   const handleSaveToDb = async () => {
     try {
       const batch = writeBatch(db);
@@ -159,173 +120,6 @@ export default function DataPage() {
     }
   };
 
-  const columns: ColumnDef<Payment>[] = [
-    {
-      accessorKey: "zain",
-      header: "צ'",
-      cell: ({ row, table }) => {
-        const initialValue = row.getValue("zain") as number;
-        const { updateData } = table.options.meta as any;
-
-        const [value, setValue] = React.useState(initialValue);
-        const onBlur = () => {
-          updateData(row.index, "zain", value);
-        };
-        
-        React.useEffect(() => {
-          setValue(initialValue);
-        }, [initialValue]);
-
-        return (
-          <Input
-            type="number"
-            value={value}
-            onChange={(e) => setValue(Number(e.target.value))}
-            onBlur={onBlur}
-            className="w-full"
-          />
-        );
-      },
-    },
-    {
-      accessorKey: "type",
-      header: "סוג",
-      cell: ({ row, table }) => {
-        const initialValue = row.getValue("type") as string;
-        const { updateData } = table.options.meta as any;
-        
-        const [value, setValue] = React.useState(initialValue);
-        const onBlur = () => {
-          updateData(row.index, "type", value);
-        };
-
-        React.useEffect(() => {
-          setValue(initialValue);
-        }, [initialValue]);
-
-        return (
-          <Input
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={onBlur}
-            className="w-full"
-          />
-        );
-      },
-    },
-    {
-      accessorKey: "framework",
-      header: "מסגרת",
-      cell: ({ row, table }) => {
-        const initialValue = row.getValue("framework") as string;
-        const { updateData } = table.options.meta as any;
-        
-        const [value, setValue] = React.useState(initialValue);
-        const onBlur = () => {
-          updateData(row.index, "framework", value);
-        };
-
-        React.useEffect(() => {
-          setValue(initialValue);
-        }, [initialValue]);
-
-        return (
-          <Input
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={onBlur}
-            className="w-full"
-          />
-        );
-      },
-    },
-    {
-      accessorKey: "location",
-      header: "מיקום",
-      cell: ({ row, table }) => {
-        const initialValue = row.getValue("location") as string;
-        const { updateData } = table.options.meta as any;
-
-        const [value, setValue] = React.useState(initialValue);
-        const onBlur = () => {
-          updateData(row.index, "location", value);
-        };
-
-        React.useEffect(() => {
-          setValue(initialValue);
-        }, [initialValue]);
-
-        return (
-          <Input
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={onBlur}
-            className="w-full"
-          />
-        );
-      },
-    },
-    {
-      accessorKey: "fitness",
-      header: "כשירות",
-      cell: ({ row, table }) => {
-        const initialValue = row.getValue("fitness") as boolean;
-        const { updateData } = table.options.meta as any;
-
-        return (
-          <div className="flex justify-center">
-            <Checkbox
-              checked={initialValue}
-              onCheckedChange={(value) => {
-                updateData(row.index, "fitness", value);
-              }}
-              aria-label="Fitness status"
-            />
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: "faultCard",
-      header: "כרטיס תקלה",
-      cell: ({ row }) => {
-        const isFit = row.getValue("fitness") as boolean;
-        
-        return (
-           <div className="flex justify-center">
-            <FaultDialog isEnabled={!isFit}/>
-           </div>
-        );
-      },
-    },
-    {
-      accessorKey: "notes",
-      header: "הערות",
-      cell: ({ row, table }) => {
-        const initialValue = row.getValue("notes") as string;
-        const { updateData } = table.options.meta as any;
-        
-        const [value, setValue] = React.useState(initialValue);
-        const onBlur = () => {
-          updateData(row.index, "notes", value);
-        };
-
-        React.useEffect(() => {
-          setValue(initialValue);
-        }, [initialValue]);
-
-        return (
-          <Input
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={onBlur}
-            className="w-full"
-          />
-        );
-      },
-    },
-  ];
-
   return (
     <>
       <Header />
@@ -333,7 +127,10 @@ export default function DataPage() {
         <div className="mb-4 flex justify-end">
             <Button onClick={handleSaveToDb}>שמור ב-DB</Button>
         </div>
-        <DataTable columns={columns} data={data} meta={{ updateData }} dir="rtl" />
+        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/50 p-12 text-center">
+            <h2 className="text-xl font-medium tracking-tight">Data Page</h2>
+            <p className="text-muted-foreground">The data table has been removed. Use the button above to seed the database.</p>
+        </div>
       </main>
     </>
   );
