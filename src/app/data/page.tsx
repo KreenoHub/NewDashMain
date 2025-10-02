@@ -125,7 +125,7 @@ export default function DataPage() {
       <Header />
       <main className="container mx-auto py-10">
         <div className="mb-4 flex justify-end">
-            <Button onClick={handleSaveToDb}>שמור ב-DB</Button>
+            <Button onClick={handleSaveToDb}>עדכן מסד נתונים</Button>
         </div>
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/50 p-12 text-center">
             <h2 className="text-xl font-medium tracking-tight">Data Page</h2>
