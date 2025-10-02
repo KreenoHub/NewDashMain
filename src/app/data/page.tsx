@@ -143,6 +143,14 @@ export default function DataPage() {
         catalogId: "CAT-VS-09",
       });
 
+      // 7. /config/vehicleOptions
+      const configRef = doc(db, "config", "vehicleOptions");
+      batch.set(configRef, {
+        availability: ["AVAILABLE", "IN_MAINT", "OUT_OF_SERVICE"],
+        platformTypes: ["NAMER", "WOLVERINE", "MERKAVA MK4", "EITAN"]
+      });
+
+
       await batch.commit();
       alert("Sample data saved to Firestore successfully!");
     } catch (error) {
@@ -163,6 +171,10 @@ export default function DataPage() {
         const onBlur = () => {
           updateData(row.index, "zain", value);
         };
+        
+        React.useEffect(() => {
+          setValue(initialValue);
+        }, [initialValue]);
 
         return (
           <Input
@@ -187,6 +199,10 @@ export default function DataPage() {
           updateData(row.index, "type", value);
         };
 
+        React.useEffect(() => {
+          setValue(initialValue);
+        }, [initialValue]);
+
         return (
           <Input
             value={value}
@@ -209,6 +225,10 @@ export default function DataPage() {
           updateData(row.index, "framework", value);
         };
 
+        React.useEffect(() => {
+          setValue(initialValue);
+        }, [initialValue]);
+
         return (
           <Input
             value={value}
@@ -230,6 +250,10 @@ export default function DataPage() {
         const onBlur = () => {
           updateData(row.index, "location", value);
         };
+
+        React.useEffect(() => {
+          setValue(initialValue);
+        }, [initialValue]);
 
         return (
           <Input
@@ -285,6 +309,10 @@ export default function DataPage() {
         const onBlur = () => {
           updateData(row.index, "notes", value);
         };
+
+        React.useEffect(() => {
+          setValue(initialValue);
+        }, [initialValue]);
 
         return (
           <Input
