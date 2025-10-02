@@ -28,7 +28,7 @@ type Vehicle = {
   serialId: string;
   platformType: string;
   battalionId: string;
-  availability: "AVAILABLE" | "IN_MAINT" | "OUT_OF_SERVICE";
+  availability: "כשיר" | "לא כשיר" | "כשיר מלחמה";
   location: { base: string; area: string };
   unitDeployment: string;
   statusNotes: string;
@@ -116,10 +116,9 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
         serialId: "",
         platformType: "",
         battalionId: "",
-        availability: "AVAILABLE" as Vehicle['availability'],
+        availability: "כשיר" as Vehicle['availability'],
         base: "",
         area: "",
-        unitDeployment: "",
         statusNotes: "",
         healthScore: "100",
     });
@@ -272,10 +271,6 @@ function CreateVehicleDialog({ onVehicleCreated }: { onVehicleCreated: () => voi
                             </SelectContent>
                         </Select>
                     </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="unitDeployment" className="text-right">פריסת יחידה</Label>
-                        <Input id="unitDeployment" name="unitDeployment" value={formData.unitDeployment} onChange={handleChange} className="col-span-3" />
-                    </div>
                      <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="healthScore" className="text-right">ציון בריאות</Label>
                         <Input id="healthScore" name="healthScore" type="number" value={formData.healthScore} onChange={handleChange} className="col-span-3" />
@@ -311,7 +306,10 @@ export default function VehAvailabilityPage() {
                 const availabilityMap = {
                     "AVAILABLE": "זמין",
                     "IN_MAINT": "בתחזוקה",
-                    "OUT_OF_SERVICE": "לא שמיש"
+                    "OUT_OF_SERVICE": "לא שמיש",
+                    "כשיר": "כשיר",
+                    "לא כשיר": "לא כשיר",
+                    "כשיר מלחמה": "כשיר מלחמה",
                 }
                 return <span>{availabilityMap[availability as keyof typeof availabilityMap] || availability}</span>
             }
@@ -371,5 +369,3 @@ export default function VehAvailabilityPage() {
         </>
     );
 }
-
-    
