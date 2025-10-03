@@ -28,7 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -369,49 +369,36 @@ function BulkImportDialog({ battalions, vehicleOptions, onImportSuccess }: { bat
                 }
 
                 const batch = writeBatch(db);
-                let errors: string[] = [];
-
                 const battalionMap = new Map(battalions.map(b => [b.name, b.id]));
 
                 json.forEach((row, index) => {
                     const { serialId, platformType, battalionId: battalionName, availability, base, area, deployedAt, statusNotes } = row;
                     
                     if (!serialId) {
-                        errors.push(`Row ${index + 2}: serialId is missing.`);
-                        return;
+                        console.warn(`Row ${index + 2}: serialId is missing. Skipping row.`);
+                        return; // Skip row if serialId is missing
                     }
 
-                    const battalionId = battalionMap.get(battalionName);
+                    const battalionId = battalionMap.get(battalionName) || (battalions.length > 0 ? battalions[0].id : "");
 
-                    // Basic Validation
-                    if (!battalionId) errors.push(`Row ${index + 2}: Invalid battalion name "${battalionName}".`);
-                    if (!vehicleOptions.platformTypes?.includes(platformType)) errors.push(`Row ${index + 2}: Invalid platformType "${platformType}".`);
-                    if (!vehicleOptions.availability?.includes(availability)) errors.push(`Row ${index + 2}: Invalid availability "${availability}".`);
-                    if (!vehicleOptions.bases?.includes(base)) errors.push(`Row ${index + 2}: Invalid base "${base}".`);
-                    if (!vehicleOptions.areas?.includes(area)) errors.push(`Row ${index + 2}: Invalid area "${area}".`);
-                    if (!vehicleOptions.deploymentLocations?.includes(deployedAt)) errors.push(`Row ${index + 2}: Invalid deployedAt "${deployedAt}".`);
-                    
-                    if (errors.length > 0) return;
-
-                    const vehicleRef = doc(db, "vehicles", String(serialId));
-                    batch.set(vehicleRef, {
+                    const vehicleData = {
                         serialId: String(serialId),
-                        platformType,
+                        platformType: vehicleOptions.platformTypes?.includes(platformType) ? platformType : (vehicleOptions.platformTypes?.[0] || ""),
                         battalionId,
-                        availability,
-                        location: { base, area },
-                        deployedAt,
+                        availability: vehicleOptions.availability?.includes(availability) ? availability : (vehicleOptions.availability?.[0] || ""),
+                        location: { 
+                            base: vehicleOptions.bases?.includes(base) ? base : (vehicleOptions.bases?.[0] || ""), 
+                            area: vehicleOptions.areas?.includes(area) ? area : (vehicleOptions.areas?.[0] || "")
+                        },
+                        deployedAt: vehicleOptions.deploymentLocations?.includes(deployedAt) ? deployedAt : (vehicleOptions.deploymentLocations?.[0] || ""),
                         statusNotes: statusNotes || "",
                         archived: false,
                         lastUpdatedAt: serverTimestamp(),
-                    });
-                });
+                    };
 
-                if (errors.length > 0) {
-                    alert("Errors found in the file:\n" + errors.join("\n"));
-                    setIsUploading(false);
-                    return;
-                }
+                    const vehicleRef = doc(db, "vehicles", String(serialId));
+                    batch.set(vehicleRef, vehicleData);
+                });
 
                 await batch.commit();
                 alert("Bulk import successful!");
