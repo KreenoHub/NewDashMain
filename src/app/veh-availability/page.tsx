@@ -6,7 +6,8 @@ import { DataTable } from "@/components/ui/NiceTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import * as React from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, onSnapshot, doc, getDoc, updateDoc, setDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, getDoc, updateDoc, setDoc, serverTimestamp, deleteDoc, writeBatch } from "firebase/firestore";
+import * as XLSX from "xlsx";
 import {
   Dialog,
   DialogContent,
@@ -33,7 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Trash2 } from "lucide-react";
+import { Trash2, Upload, Download } from "lucide-react";
 
 type Vehicle = {
   id: string;
@@ -326,6 +327,150 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
     );
 }
 
+function BulkImportDialog({ battalions, vehicleOptions, onImportSuccess }: { battalions: Battalion[], vehicleOptions: Partial<VehicleOptions>, onImportSuccess: () => void }) {
+    const [isOpen, setIsOpen] = React.useState(false);
+    const [file, setFile] = React.useState<File | null>(null);
+    const [isUploading, setIsUploading] = React.useState(false);
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (event.target.files) {
+            setFile(event.target.files[0]);
+        }
+    };
+
+    const handleDownloadTemplate = () => {
+        const headers = ["serialId", "platformType", "battalionId", "availability", "base", "area", "deployedAt", "statusNotes"];
+        const ws = XLSX.utils.json_to_sheet([{}], { header: headers });
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Vehicles");
+        XLSX.writeFile(wb, "vehicle_template.xlsx");
+    };
+
+    const handleImport = async () => {
+        if (!file) {
+            alert("Please select a file to import.");
+            return;
+        }
+        setIsUploading(true);
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const data = new Uint8Array(e.target?.result as ArrayBuffer);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[sheetName];
+                const json: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+                if (json.length === 0) {
+                    alert("The spreadsheet is empty.");
+                    setIsUploading(false);
+                    return;
+                }
+
+                const batch = writeBatch(db);
+                let errors: string[] = [];
+
+                const battalionMap = new Map(battalions.map(b => [b.name, b.id]));
+
+                json.forEach((row, index) => {
+                    const { serialId, platformType, battalionId: battalionName, availability, base, area, deployedAt, statusNotes } = row;
+                    
+                    if (!serialId) {
+                        errors.push(`Row ${index + 2}: serialId is missing.`);
+                        return;
+                    }
+
+                    const battalionId = battalionMap.get(battalionName);
+
+                    // Basic Validation
+                    if (!battalionId) errors.push(`Row ${index + 2}: Invalid battalion name "${battalionName}".`);
+                    if (!vehicleOptions.platformTypes?.includes(platformType)) errors.push(`Row ${index + 2}: Invalid platformType "${platformType}".`);
+                    if (!vehicleOptions.availability?.includes(availability)) errors.push(`Row ${index + 2}: Invalid availability "${availability}".`);
+                    if (!vehicleOptions.bases?.includes(base)) errors.push(`Row ${index + 2}: Invalid base "${base}".`);
+                    if (!vehicleOptions.areas?.includes(area)) errors.push(`Row ${index + 2}: Invalid area "${area}".`);
+                    if (!vehicleOptions.deploymentLocations?.includes(deployedAt)) errors.push(`Row ${index + 2}: Invalid deployedAt "${deployedAt}".`);
+                    
+                    if (errors.length > 0) return;
+
+                    const vehicleRef = doc(db, "vehicles", String(serialId));
+                    batch.set(vehicleRef, {
+                        serialId: String(serialId),
+                        platformType,
+                        battalionId,
+                        availability,
+                        location: { base, area },
+                        deployedAt,
+                        statusNotes: statusNotes || "",
+                        archived: false,
+                        lastUpdatedAt: serverTimestamp(),
+                    });
+                });
+
+                if (errors.length > 0) {
+                    alert("Errors found in the file:\n" + errors.join("\n"));
+                    setIsUploading(false);
+                    return;
+                }
+
+                await batch.commit();
+                alert("Bulk import successful!");
+                setFile(null);
+                setIsOpen(false);
+                onImportSuccess();
+
+            } catch (error) {
+                console.error("Error during bulk import:", error);
+                alert("An error occurred during the import process. Check the console for details.");
+            } finally {
+                setIsUploading(false);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                    <Upload className="ml-2 h-4 w-4" />
+                    ייבוא בכמות גדולה
+                </Button>
+            </DialogTrigger>
+            <DialogContent dir="rtl">
+                <DialogHeader>
+                    <DialogTitle>ייבוא רכבים בכמות גדולה</DialogTitle>
+                    <DialogDescription>
+                        העלה קובץ אקסל (.xlsx, .xls) כדי להוסיף מספר רכבים בבת אחת.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                    <div className="flex flex-col gap-2">
+                        <Label>שלב 1: הורד תבנית</Label>
+                        <p className="text-sm text-muted-foreground">הורד ומלא את התבנית עם נתוני הרכב שלך.</p>
+                        <Button variant="outline" onClick={handleDownloadTemplate} className="w-fit">
+                            <Download className="ml-2 h-4 w-4" />
+                            הורד תבנית
+                        </Button>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="file-upload">שלב 2: העלה קובץ</Label>
+                        <Input id="file-upload" type="file" onChange={handleFileChange} accept=".xlsx, .xls" />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline" type="button">ביטול</Button>
+                    </DialogClose>
+                    <Button onClick={handleImport} disabled={!file || isUploading}>
+                        {isUploading ? "מייבא..." : "ייבא נתונים"}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function VehAvailabilityPage() {
     const { data: vehicles, loading: vehiclesLoading, error: vehiclesError } = useCollection<Vehicle>("vehicles");
     const { data: battalions, loading: battalionsLoading, error: battalionsError } = useCollection<Battalion>("battalions");
@@ -534,11 +679,18 @@ export default function VehAvailabilityPage() {
             <main className="container mx-auto py-10">
                 <div className="mb-4 flex justify-between">
                     <h1 className="text-2xl font-bold">זמינות כלים</h1>
-                    <CreateVehicleDialog 
-                        onVehicleCreated={() => console.log('refresh maybe?')} 
-                        battalions={battalions} 
-                        vehicleOptions={vehicleOptions} 
-                    />
+                    <div className="flex gap-2">
+                        <BulkImportDialog 
+                            battalions={battalions} 
+                            vehicleOptions={vehicleOptions} 
+                            onImportSuccess={() => console.log('refresh maybe?')}
+                        />
+                        <CreateVehicleDialog 
+                            onVehicleCreated={() => console.log('refresh maybe?')} 
+                            battalions={battalions} 
+                            vehicleOptions={vehicleOptions} 
+                        />
+                    </div>
                 </div>
                 <DataTable 
                     columns={columns} 
