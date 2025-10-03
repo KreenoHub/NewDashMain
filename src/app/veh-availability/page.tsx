@@ -401,7 +401,7 @@ export default function VehAvailabilityPage() {
         },
         { 
             accessorKey: "location.base", 
-            header: "בסיס",
+            header: "מיקום",
             cell: ({ row, table }) => {
                 const location = row.original.location;
                 const options = (table.options.meta as any)?.vehicleOptions?.bases || [];
