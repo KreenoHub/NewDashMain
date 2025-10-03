@@ -43,7 +43,6 @@ type Vehicle = {
   availability: "כשיר" | "לא כשיר" | "כשיר מלחמה";
   location: { base: string; area: string };
   statusNotes: string;
-  healthScore: number;
   lastUpdatedAt: any; // Firestore timestamp
   archived: boolean;
 };
@@ -129,7 +128,6 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
         base: "",
         area: "",
         statusNotes: "",
-        healthScore: "100",
     });
 
     React.useEffect(() => {
@@ -176,7 +174,6 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                 battalionId: formData.battalionId,
                 availability: formData.availability,
                 location: { base: formData.base, area: formData.area },
-                healthScore: Number(formData.healthScore),
                 statusNotes: formData.statusNotes,
                 archived: false,
                 lastUpdatedAt: serverTimestamp(),
@@ -288,10 +285,6 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                                 )}
                             </SelectContent>
                         </Select>
-                    </div>
-                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="healthScore" className="text-right">ציון בריאות</Label>
-                        <Input id="healthScore" name="healthScore" type="number" value={formData.healthScore} onChange={handleChange} className="col-span-3" />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="statusNotes" className="text-right">הערות סטטוס</Label>
@@ -424,7 +417,6 @@ export default function VehAvailabilityPage() {
                 )
             }
         },
-        { accessorKey: "healthScore", header: "ציון בריאות" },
         { 
             accessorKey: "lastUpdatedAt", 
             header: "עדכון אחרון",
@@ -519,5 +511,3 @@ export default function VehAvailabilityPage() {
         </>
     );
 }
-
-    

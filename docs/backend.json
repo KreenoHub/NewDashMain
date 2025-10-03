@@ -23,7 +23,7 @@
     },
     "WhitelistEntry": {
       "title": "Whitelist Entry",
-      "description": "Defines users who are allowed to log in, based on their personal ID.",
+      "description": "Defines users who are allowed to log in, based on on their personal ID.",
       "type": "object",
       "properties": {
         "role": {
@@ -89,15 +89,8 @@
           },
           "required": ["base", "area"]
         },
-        "unitDeployment": {
-          "type": "string",
-          "description": "e.g., 'Coy A / Plt 2'"
-        },
         "statusNotes": {
           "type": "string"
-        },
-        "healthScore": {
-          "type": "number"
         },
         "lastUpdatedAt": {
           "type": "string",

@@ -102,7 +102,6 @@ export default function DataPage() {
         location: { base: "Tzeelim", area: "Hangar 3" },
         unitDeployment: "Coy A / Plt 2",
         statusNotes: "Secondary engine vibration; awaiting part approval",
-        healthScore: 72,
         lastUpdatedAt: now,
         archived: false,
       });
