@@ -443,7 +443,7 @@ export default function VehAvailabilityPage() {
         },
         { 
             accessorKey: "deployedAt", 
-            header: "פרוס ב",
+            header: "שיוך",
             cell: ({ row, table }) => {
                 const deployedAt = row.original.deployedAt;
                 const options = (table.options.meta as any)?.vehicleOptions?.deploymentLocations || [];
