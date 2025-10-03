@@ -63,6 +63,15 @@ export default function DataPage() {
         vehiclesAvailable: 0,
       });
 
+      const battalion77Ref = doc(db, "battalions", "bat-77");
+      batch.set(battalion77Ref, {
+        name: "גדוד 77",
+        location: "Unknown",
+        commanderId: "uid_cmdr_new",
+        vehiclesTotal: 0,
+        vehiclesAvailable: 0,
+      });
+
       const battalion631Ref = doc(db, "battalions", "bat-631");
       batch.set(battalion631Ref, {
         name: "גדוד 631",
@@ -162,7 +171,7 @@ export default function DataPage() {
       batch.set(configRef, {
         availability: ["כשיר","לא כשיר","כשיר מלחמה"],
         platformTypes: ["נמר","סימן4","סימן4 מלאר","דחפור","באגר","האמר","אושקוש","נגמש","מיוחד","רובוטיקה"],
-        bases: ["מגנן 12", "מגנן 13", "מגנן 51", "מגנן 631", "במק"],
+        bases: ["מגנן 12", "מגנן 13", "מגנן 51", "מגנן 631", "במק", "מגנן 77"],
         areas: ["מרחב לחימה", "שכ", "שטחנו", "נפח", "שיקום"],
         deploymentLocations: ["צקג 12","צקג 13","צקג 51", "צקג 631","צקג 77"],
       });
