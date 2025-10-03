@@ -100,7 +100,7 @@ export default function DataPage() {
         battalionId: "bat-51",
         availability: "IN_MAINT",
         location: { base: "Tzeelim", area: "Hangar 3" },
-        unitDeployment: "Coy A / Plt 2",
+        deployedAt: "צקג 12",
         statusNotes: "Secondary engine vibration; awaiting part approval",
         lastUpdatedAt: now,
         archived: false,
@@ -163,7 +163,8 @@ export default function DataPage() {
         availability: ["כשיר","לא כשיר","כשיר מלחמה"],
         platformTypes: ["נמר","סימן4","סימן4 מלאר","דחפור","באגר","האמר","אושקוש","נגמש","מיוחד","רובוטיקה"],
         bases: ["מגנן 12", "מגנן 13", "מגנן 51", "מגנן 631", "במק"],
-        areas: ["מרחב לחימה", "שכ", "שטחנו", "נפח", "שיקום"]
+        areas: ["מרחב לחימה", "שכ", "שטחנו", "נפח", "שיקום"],
+        deploymentLocations: ["צקג 12","צקג 13","צקג 51", "צקג 631","צקג 77"],
       });
 
 

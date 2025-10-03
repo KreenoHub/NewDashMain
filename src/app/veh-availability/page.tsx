@@ -42,6 +42,7 @@ type Vehicle = {
   battalionId: string;
   availability: "כשיר" | "לא כשיר" | "כשיר מלחמה";
   location: { base: string; area: string };
+  deployedAt: string;
   statusNotes: string;
   lastUpdatedAt: any; // Firestore timestamp
   archived: boolean;
@@ -84,6 +85,7 @@ type VehicleOptions = {
     platformTypes: string[];
     bases: string[];
     areas: string[];
+    deploymentLocations: string[];
 };
 
 // Custom hook to fetch config options from Firestore
@@ -127,6 +129,7 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
         availability: "כשיר" as Vehicle['availability'],
         base: "",
         area: "",
+        deployedAt: "",
         statusNotes: "",
     });
 
@@ -142,6 +145,9 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
         }
         if (vehicleOptions.areas && vehicleOptions.areas.length > 0 && !formData.area) {
             setFormData(prev => ({ ...prev, area: vehicleOptions.areas![0] }));
+        }
+        if (vehicleOptions.deploymentLocations && vehicleOptions.deploymentLocations.length > 0 && !formData.deployedAt) {
+            setFormData(prev => ({ ...prev, deployedAt: vehicleOptions.deploymentLocations![0] }));
         }
         if (battalions.length > 0 && !formData.battalionId) {
             setFormData(prev => ({...prev, battalionId: battalions[0].id }))
@@ -174,6 +180,7 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                 battalionId: formData.battalionId,
                 availability: formData.availability,
                 location: { base: formData.base, area: formData.area },
+                deployedAt: formData.deployedAt,
                 statusNotes: formData.statusNotes,
                 archived: false,
                 lastUpdatedAt: serverTimestamp(),
@@ -262,7 +269,7 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                                 { !vehicleOptions.bases ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.bases.map(base => (
+                                     vehicleOptions.bases?.map(base => (
                                         <SelectItem key={base} value={base}>{base}</SelectItem>
                                      ))
                                 )}
@@ -279,8 +286,25 @@ function CreateVehicleDialog({ onVehicleCreated, battalions, vehicleOptions }: {
                                 { !vehicleOptions.areas ? (
                                     <SelectItem value="loading" disabled>טוען...</SelectItem>
                                 ) : (
-                                     vehicleOptions.areas.map(area => (
+                                     vehicleOptions.areas?.map(area => (
                                         <SelectItem key={area} value={area}>{area}</SelectItem>
+                                     ))
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="deployedAt" className="text-right">פרוס ב</Label>
+                        <Select name="deployedAt" value={formData.deployedAt} onValueChange={(value) => handleSelectChange("deployedAt", value)}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="בחר מיקום פריסה" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                { !vehicleOptions.deploymentLocations ? (
+                                    <SelectItem value="loading" disabled>טוען...</SelectItem>
+                                ) : (
+                                     vehicleOptions.deploymentLocations?.map(loc => (
+                                        <SelectItem key={loc} value={loc}>{loc}</SelectItem>
                                      ))
                                 )}
                             </SelectContent>
@@ -406,6 +430,27 @@ export default function VehAvailabilityPage() {
                      <Select
                         value={location.area}
                         onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'location.area', newValue)}
+                    >
+                        <SelectTrigger className="w-[140px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {options.map((opt: string) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )
+            }
+        },
+        { 
+            accessorKey: "deployedAt", 
+            header: "פרוס ב",
+            cell: ({ row, table }) => {
+                const deployedAt = row.original.deployedAt;
+                const options = (table.options.meta as any)?.vehicleOptions?.deploymentLocations || [];
+                return (
+                     <Select
+                        value={deployedAt}
+                        onValueChange={(newValue) => (table.options.meta as any)?.updateData(row.original.id, 'deployedAt', newValue)}
                     >
                         <SelectTrigger className="w-[140px]">
                             <SelectValue />
